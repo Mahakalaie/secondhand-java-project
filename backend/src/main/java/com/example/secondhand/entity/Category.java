@@ -10,6 +10,8 @@ public class Category {
         categoryStatus = CategoryStatus.ACTIVE;
     }
 
+    public Category() {}
+
     public Integer getId() {
         return id;
     }
