@@ -3,15 +3,15 @@ package com.example.secondhand.entity;
 import java.time.LocalDateTime;
 
 public class Advertisement {
-    Integer id;
-    String title;
-    String description;
-    long price;
-    User owner;
-    Category category;
-    City city;
-    AdStatus adStatus;
-    LocalDateTime createdAt;
+    private Integer id;
+    private String title;
+    private String description;
+    private long price;
+    private User owner;
+    private Category category;
+    private City city;
+    private AdStatus adStatus;
+    private LocalDateTime createdAt;
 
     public Advertisement(String title, String description, long price, User owner, Category category, City city) {
         this.title = title;
