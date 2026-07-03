@@ -8,6 +8,8 @@ public class City {
         this.name = name;
     }
 
+    public City() {}
+
     public Integer getId() {
         return id;
     }
