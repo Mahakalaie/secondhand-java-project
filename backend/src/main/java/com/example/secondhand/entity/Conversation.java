@@ -18,6 +18,8 @@ public class Conversation {
         lastMessageAt = null;
     }
 
+    public Conversation() {}
+
     public Integer getId() {
         return id;
     }
