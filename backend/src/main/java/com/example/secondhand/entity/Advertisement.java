@@ -24,6 +24,8 @@ public class Advertisement {
         createdAt = LocalDateTime.now();
     }
 
+    public Advertisement() {}
+
     public Integer getId() {
         return id;
     }
