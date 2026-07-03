@@ -24,6 +24,8 @@ public class User {
         userStatus = UserStatus.ACTIVE;
     }
 
+    public User() {}
+
     public Integer getId() {
         return id;
     }
