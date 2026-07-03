@@ -1,9 +1,9 @@
 package com.example.secondhand.entity;
 
 public class Category {
-    Integer id;
-    String name;
-    CategoryStatus categoryStatus;
+    private Integer id;
+    private String name;
+    private CategoryStatus categoryStatus;
 
     public Category(String name) {
         this.name = name;
