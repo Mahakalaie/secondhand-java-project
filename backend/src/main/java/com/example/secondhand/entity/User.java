@@ -9,9 +9,9 @@ public class User {
     private String password;
     private String phoneNumber;
     private String email;
-    LocalDateTime createdAt;
-    UserRole userRole;
-    UserStatus userStatus;
+    private LocalDateTime createdAt;
+    private UserRole userRole;
+    private UserStatus userStatus;
 
     public User(String fullName, String username, String password, String phoneNumber, String email) {
         this.fullName = fullName;
