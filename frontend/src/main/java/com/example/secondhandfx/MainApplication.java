@@ -1,7 +1,6 @@
 package com.example.secondhandfx;
 
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
@@ -48,41 +47,24 @@ public class MainApplication extends Application {
     private void testBackend() {
         resultLabel.setText("Sending request...");
 
-        Thread thread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    HttpClient client = HttpClient.newHttpClient();
+        try {
+            HttpClient client = HttpClient.newHttpClient();
 
-                    HttpRequest request = HttpRequest.newBuilder()
-                            .uri(URI.create("http://localhost:8080/api/health"))
-                            .GET()
-                            .build();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://localhost:8080/api/health"))
+                    .GET()
+                    .build();
 
-                    HttpResponse<String> response = client.send(
-                            request,
-                            HttpResponse.BodyHandlers.ofString()
-                    );
+            HttpResponse<String> response = client.send(
+                    request,
+                    HttpResponse.BodyHandlers.ofString()
+            );
 
-                    Platform.runLater(new Runnable() {
-                        @Override
-                        public void run() {
-                            resultLabel.setText(response.body());
-                        }
-                    });
+            resultLabel.setText(response.body());
 
-                } catch (Exception e) {
-                    Platform.runLater(new Runnable() {
-                        @Override
-                        public void run() {
-                            resultLabel.setText("Backend is not available.");
-                        }
-                    });
-                }
-            }
-        });
-
-        thread.start();
+        } catch (Exception e) {
+            resultLabel.setText("Backend is not available.");
+        }
     }
 
     public static void main(String[] args) {
