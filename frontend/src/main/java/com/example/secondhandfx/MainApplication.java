@@ -1,5 +1,6 @@
 package com.example.secondhandfx;
 
+import com.example.secondhandfx.api.ApiClient;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -9,17 +10,15 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
 public class MainApplication extends Application {
 
     private Label resultLabel;
+    private ApiClient apiClient;
 
     @Override
     public void start(Stage stage) {
+        apiClient = new ApiClient();
+
         Label titleLabel = new Label("Secondhand Project");
         resultLabel = new Label("Click the button to test backend.");
 
@@ -48,19 +47,8 @@ public class MainApplication extends Application {
         resultLabel.setText("Sending request...");
 
         try {
-            HttpClient client = HttpClient.newHttpClient();
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:8080/api/health"))
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = client.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-            resultLabel.setText(response.body());
+            String response = apiClient.get("/api/health");
+            resultLabel.setText(response);
 
         } catch (Exception e) {
             resultLabel.setText("Backend is not available.");
