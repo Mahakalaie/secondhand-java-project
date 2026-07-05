@@ -37,6 +37,7 @@ public class MainApplication extends Application {
         root.getChildren().add(resultLabel);
 
         Scene scene = new Scene(root, 400, 250);
+                scene.getStylesheets().add(getClass().getResource("/style/style.css").toExternalForm()); 
 
         stage.setTitle("Secondhand Frontend");
         stage.setScene(scene);
