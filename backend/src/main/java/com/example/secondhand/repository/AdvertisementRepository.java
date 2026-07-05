@@ -12,4 +12,5 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, In
     List<Advertisement> findAllByCategoryId(Integer categoryId);
     List<Advertisement> findAllByCityId(Integer cityId);
     List<Advertisement> findAllByAdStatus(AdStatus adStatus);
+    List<Advertisement> findAllByTitleContainingIgnoreCase(String title);
 }
