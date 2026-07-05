@@ -1,9 +1,19 @@
 package com.example.secondhand.entity;
 
-public class AdImage {
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "ad_images")
+public class AdImage {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @Column(name = "url", nullable = false)
     private String url;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "advertisement_id", nullable = false)
     private Advertisement advertisement;
 
     public AdImage() {
