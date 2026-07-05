@@ -1,14 +1,32 @@
 package com.example.secondhand.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "admin_reviews")
 public class AdminReview {
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admin_id", nullable = false)
     private User admin;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "advertisement_id", nullable = false, unique = true)
     private Advertisement advertisement;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "admin_review_status", nullable = false)
     private AdminReviewStatus status;
+
+    @Column(name = "note", columnDefinition = "TEXT")
     private String note;
+
+    @Column(name = "reviewedAt", nullable = false, updatable = false)
     private LocalDateTime reviewedAt;
 
     public AdminReview() {
@@ -20,6 +38,11 @@ public class AdminReview {
         this.status = status;
         this.note = note;
         this.reviewedAt = reviewedAt;
+    }
+
+    @PrePersist
+    private void prePersist() {
+        reviewedAt = LocalDateTime.now();
     }
 
     public Integer getId() {

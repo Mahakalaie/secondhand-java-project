@@ -1,16 +1,42 @@
 package com.example.secondhand.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "advertisements")
 public class Advertisement {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @Column(name = "title", nullable = false)
     private String title;
+
+    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "price", nullable = false)
     private long price;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "city_id", nullable = false)
     private City city;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ad_status", nullable = false)
     private AdStatus adStatus;
+
+    @Column(name = "createdAt", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     public Advertisement(String title, String description, long price, User owner, Category category, City city) {
@@ -25,6 +51,14 @@ public class Advertisement {
     }
 
     public Advertisement() {}
+
+    @PrePersist
+    private void prePersist() {
+        createdAt = LocalDateTime.now();
+
+        if(adStatus == null)
+            adStatus = AdStatus.PENDING;
+    }
 
     public Integer getId() {
         return id;
