@@ -1,9 +1,26 @@
 package com.example.secondhand.entity;
 
-public class Favorite {
+import jakarta.persistence.*;
 
+@Entity
+@Table(
+        name = "favorites",
+        uniqueConstraints =
+        @UniqueConstraint(
+                columnNames = {"user_id", "advertisement_id"}
+        )
+)
+public class Favorite {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "advertisement_id", nullable = false)
     private Advertisement advertisement;
 
     public Favorite() {
