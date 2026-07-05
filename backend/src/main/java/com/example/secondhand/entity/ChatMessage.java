@@ -1,25 +1,49 @@
 package com.example.secondhand.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "chat_messages")
 public class ChatMessage {
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conversation_id", nullable = false)
     private Conversation conversation;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sender_id", nullable = false)
     private User sender;
+
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
+
+    @Column(name = "sentAt", nullable = false, updatable = false)
     private LocalDateTime sentAt;
-    private Boolean read;
+
+    @Column(name = "is_read", nullable = false)
+    private boolean isRead;
 
     public ChatMessage() {
     }
 
-    public ChatMessage(Conversation conversation, User sender, String content, LocalDateTime sentAt, Boolean read) {
+    public ChatMessage(Conversation conversation, User sender, String content) {
         this.conversation = conversation;
         this.sender = sender;
         this.content = content;
-        this.sentAt = sentAt;
-        this.read = read;
+
+        isRead = false;
+        sentAt = LocalDateTime.now();
+    }
+
+    @PrePersist
+    private void prePersist() {
+        sentAt = LocalDateTime.now();
+        isRead = false;
     }
 
     public Integer getId() {
@@ -42,9 +66,7 @@ public class ChatMessage {
         return sentAt;
     }
 
-    public Boolean getRead() {
-        return read;
-    }
+    public boolean isRead() { return isRead; }
 
     public void setConversation(Conversation conversation) {
         this.conversation = conversation;
@@ -62,7 +84,7 @@ public class ChatMessage {
         this.sentAt = sentAt;
     }
 
-    public void setRead(Boolean read) {
-        this.read = read;
+    public void setRead(boolean isRead) {
+        this.isRead = isRead;
     }
 }
