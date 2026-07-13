@@ -23,7 +23,6 @@ public class RegisterRequest {
     @Pattern(regexp = "^09\\d{9}$", message = "phone number must be exactly 11 digits and start with 09")
     private String phoneNumber;
 
-    @NotBlank(message = "email can't be empty")
     @Email(message = "email format must be valid")
     @Size(max = 320, message = "email must be at most 320 characters")
     private String email;
