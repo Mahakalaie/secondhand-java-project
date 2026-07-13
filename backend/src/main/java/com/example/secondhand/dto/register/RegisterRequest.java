@@ -13,7 +13,7 @@ public class RegisterRequest {
 
     @NotBlank(message = "username can't be empty")
     @Size(min = 2, max = 100, message = "username must be between 2 and 100 characters")
-    private String userName;
+    private String username;
 
     @NotBlank(message = "password can't be empty")
     @Size(min = 8, max = 100, message = "password must be between 8 and 100 characters")
@@ -32,7 +32,7 @@ public class RegisterRequest {
 
     public RegisterRequest(String fullName, String userName, String password, String phoneNumber, String email) {
         this.fullName = fullName;
-        this.userName = userName;
+        this.username = userName;
         this.password = password;
         this.phoneNumber = phoneNumber;
         this.email = email;
@@ -46,12 +46,12 @@ public class RegisterRequest {
         this.fullName = fullName;
     }
 
-    public String getUserName() {
-        return userName;
+    public String getUsername() {
+        return username;
     }
 
-    public void setUserName(String userName) {
-        this.userName = userName;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getPassword() {

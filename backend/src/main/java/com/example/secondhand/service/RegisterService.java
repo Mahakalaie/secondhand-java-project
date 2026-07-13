@@ -20,12 +20,12 @@ public class RegisterService {
     }
 
     public void register(RegisterRequest request) {
-        if(userRepository.existsByUsername(request.getUserName()))
+        if(userRepository.existsByUsername(request.getUsername()))
             throw new AlreadyExistsException("this username is taken");
         if(userRepository.existsByPhoneNumber(request.getPhoneNumber()))
             throw new AlreadyExistsException("an account with this phone number already exists");
 
-        User user = new User(request.getFullName(), request.getUserName(), passwordEncoder.encode(request.getPassword()),
+        User user = new User(request.getFullName(), request.getUsername(), passwordEncoder.encode(request.getPassword()),
                 request.getPhoneNumber(), request.getEmail());
 
         userRepository.save(user);
