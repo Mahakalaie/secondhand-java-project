@@ -2,12 +2,12 @@ package com.example.secondhandfx.usersession;
 
 public class UserSession {
 
-    private static Long userId;
+    private static Integer userId;
     private static String username;
     private static String role;
     private static String token;
 
-    public static void login(Long newUserId, String newUsername, String newRole, String newToken) {
+    public static void login(Integer newUserId, String newUsername, String newRole, String newToken) {
         userId = newUserId;
         username = newUsername;
         role = newRole;
@@ -25,7 +25,7 @@ public class UserSession {
         return userId != null;
     }
 
-    public static Long getUserId() {
+    public static Integer getUserId() {
         return userId;
     }
 
