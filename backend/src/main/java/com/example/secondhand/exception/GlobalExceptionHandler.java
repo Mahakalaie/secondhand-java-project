@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -56,6 +57,32 @@ public class GlobalExceptionHandler {
         responseBody.put("message", ex.getMessage());
         responseBody.put("status", 401);
 
+        return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(NotAllowedException.class)
+    public ResponseEntity<Map<String, Object>> handleNotAllowedException(NotAllowedException ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", ex.getMessage());
+        responseBody.put("status", 403);
+
+        return new ResponseEntity<>(responseBody, HttpStatus.FORBIDDEN);
+    }
+
+    //This Handles missing Authorization header automatically
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingHeader(MissingRequestHeaderException ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", "Missing header");
+        responseBody.put("status", 401);
+        return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(BadTokenException.class)
+    public ResponseEntity<Map<String, Object>> handleBadTokenException(BadTokenException ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", ex.getMessage());
+        responseBody.put("status", 401);
         return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
     }
 }
