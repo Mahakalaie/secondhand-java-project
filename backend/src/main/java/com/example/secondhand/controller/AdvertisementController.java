@@ -2,6 +2,7 @@ package com.example.secondhand.controller;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
 import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
+import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.AdvertisementService;
 import com.example.secondhand.service.JwtService;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/advertisements")
@@ -48,4 +50,8 @@ public class AdvertisementController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    @GetMapping
+    public List<AdvertisementListResponse> getActiveAdvertisements() {
+        return advertisementService.getActiveAdvertisements();
+    }
 }

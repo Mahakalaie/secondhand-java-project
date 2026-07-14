@@ -2,6 +2,7 @@ package com.example.secondhand.service;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
 import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
+import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
 import com.example.secondhand.entity.*;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
@@ -10,9 +11,13 @@ import com.example.secondhand.repository.CategoryRepository;
 import com.example.secondhand.repository.CityRepository;
 import com.example.secondhand.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class AdvertisementService {
@@ -70,5 +75,30 @@ public class AdvertisementService {
         Advertisement savedAd = advertisementRepository.save(advertisement);
 
         return new AdvertisementCreatedResponse(savedAd.getId(), category.getId());
+    }
+    
+    @Transactional(readOnly = true)
+    public List<AdvertisementListResponse> getActiveAdvertisements() {
+
+        List<Advertisement> advertisements = advertisementRepository.findAllByAdStatus(AdStatus.ACTIVE);
+
+        List<AdvertisementListResponse> responses = new ArrayList<>();
+
+        for (Advertisement advertisement : advertisements) {
+
+            Integer id = advertisement.getId();
+            String title = advertisement.getTitle();
+            long price = advertisement.getPrice();
+            String categoryName = advertisement.getCategory().getName();
+            String cityName = advertisement.getCity().getName();
+            String status = advertisement.getAdStatus().name();
+            LocalDateTime createdAt = advertisement.getCreatedAt();
+
+            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt);
+
+            responses.add(response);
+        }
+
+        return responses;
     }
 }
