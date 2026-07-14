@@ -1,6 +1,7 @@
 package com.example.secondhand.service;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
+import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
 import com.example.secondhand.entity.*;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
@@ -30,7 +31,7 @@ public class AdvertisementService {
     }
 
     @Transactional
-    public void create(AdvertisementCreateRequest request, Integer userId) {
+    public AdvertisementCreatedResponse create(AdvertisementCreateRequest request, Integer userId) {
         Optional<User> foundUser = userRepository.findById(userId);
 
         if (foundUser.isEmpty()) {
@@ -66,6 +67,8 @@ public class AdvertisementService {
         Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(),
                 user, category, city);
 
-        advertisementRepository.save(advertisement);
+        Advertisement savedAd = advertisementRepository.save(advertisement);
+
+        return new AdvertisementCreatedResponse(savedAd.getId(), category.getId());
     }
 }

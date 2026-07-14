@@ -1,6 +1,7 @@
 package com.example.secondhand.controller;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
+import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.AdvertisementService;
 import com.example.secondhand.service.JwtService;
@@ -25,11 +26,9 @@ public class AdvertisementController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, Object>> createAdvertisement(
+    public ResponseEntity<AdvertisementCreatedResponse> createAdvertisement(
             @Valid @RequestBody AdvertisementCreateRequest request,
             @RequestHeader("Authorization") String authHeader) {
-
-        Map<String, Object> response = new HashMap<>();
 
         String cleanHeader = authHeader.trim();
 
@@ -44,10 +43,7 @@ public class AdvertisementController {
         }
 
         Integer userId = jwtService.getUserId(token);
-        advertisementService.create(request, userId);
-
-        response.put("message", "Advertisement created successfully");
-        response.put("status", 201);
+        AdvertisementCreatedResponse response = advertisementService.create(request, userId);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
