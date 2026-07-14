@@ -16,10 +16,12 @@ public class AuthService {
 
     private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
+    private JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -36,9 +38,18 @@ public class AuthService {
             throw new InvalidPasswordException("Password is wrong");
         }
 
-        String token = "temporary-token";
+        String token = jwtService.generateToken(
+                user.getId(),
+                user.getUsername(),
+                user.getUserRole().name()
+        );
 
-        LoginResponse response = new LoginResponse(token, user.getId(),user.getUsername(),user.getUserRole().name());
+        LoginResponse response = new LoginResponse(
+                token,
+                user.getId(),
+                user.getUsername(),
+                user.getUserRole().name()
+        );
 
         return response;
     }
