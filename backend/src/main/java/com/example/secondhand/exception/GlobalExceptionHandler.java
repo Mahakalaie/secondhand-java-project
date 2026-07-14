@@ -58,4 +58,13 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
     }
+
+    @ExceptionHandler(NotAllowedException.class)
+    public ResponseEntity<Map<String, Object>> handleNotAllowedException(NotAllowedException ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", ex.getMessage());
+        responseBody.put("status", 403);
+
+        return new ResponseEntity<>(responseBody, HttpStatus.FORBIDDEN);
+    }
 }
