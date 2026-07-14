@@ -3,6 +3,7 @@ package com.example.secondhand.controller;
 import com.example.secondhand.dto.auth.LoginRequest;
 import com.example.secondhand.dto.auth.LoginResponse;
 import com.example.secondhand.service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,7 +17,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
     }
 }
