@@ -3,7 +3,10 @@ package com.example.secondhand.service;
 import com.example.secondhand.dto.auth.LoginRequest;
 import com.example.secondhand.dto.auth.LoginResponse;
 import com.example.secondhand.entity.User;
+import com.example.secondhand.exception.InvalidPasswordException;
+import com.example.secondhand.exception.NotFoundException;
 import com.example.secondhand.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -12,9 +15,11 @@ import java.util.Optional;
 public class AuthService {
 
     private UserRepository userRepository;
+    private PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -22,18 +27,18 @@ public class AuthService {
         Optional<User> foundUser = userRepository.findByUsername(request.getUsername());
 
         if (foundUser.isEmpty()) {
-            throw new RuntimeException("Invalid username or password");
+            throw new NotFoundException("Username not found");
         }
 
         User user = foundUser.get();
 
-        if (!user.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("Invalid username or password");
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new InvalidPasswordException("Password is wrong");
         }
 
         String token = "temporary-token";
 
-        LoginResponse response = new LoginResponse(token, user.getId(), user.getUsername(), user.getUserRole().name());
+        LoginResponse response = new LoginResponse(token, user.getId(),user.getUsername(),user.getUserRole().name());
 
         return response;
     }
