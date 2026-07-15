@@ -2,6 +2,7 @@ package com.example.secondhand.controller;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
 import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
+import com.example.secondhand.dto.advertisement.AdvertisementDetailsResponse;
 import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.AdvertisementService;
@@ -10,9 +11,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
 
 @RestController
@@ -53,5 +51,10 @@ public class AdvertisementController {
     @GetMapping
     public List<AdvertisementListResponse> getActiveAdvertisements() {
         return advertisementService.getActiveAdvertisements();
+    }
+
+    @GetMapping("/{id}")
+    public AdvertisementDetailsResponse getAdvertisementDetails(@PathVariable Integer id) {
+        return advertisementService.getAdvertisementDetails(id);
     }
 }
