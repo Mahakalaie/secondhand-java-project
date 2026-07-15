@@ -1,5 +1,6 @@
 package com.example.secondhand.dto.advertisement;
 
+import com.example.secondhand.entity.ItemCondition;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -15,26 +16,24 @@ public class AdvertisementCreateRequest {
     @Positive(message = "price must be positive")
     private long price;
 
-    @NotNull(message = "no user found to create an advertisement")
-    private Integer ownerId;
-
     @NotNull(message = "category can't be empty")
     private Integer categoryId;
 
     @NotNull(message = "city can't be empty")
     private Integer cityId;
 
+    private ItemCondition itemCondition;
+
     public AdvertisementCreateRequest() {
     }
 
-    public AdvertisementCreateRequest(String title, String description, long price, Integer ownerId,
-                                      Integer categoryId, Integer cityId) {
+    public AdvertisementCreateRequest(String title, String description, long price, Integer categoryId, Integer cityId, ItemCondition itemCondition) {
         this.title = title;
         this.description = description;
         this.price = price;
-        this.ownerId = ownerId;
         this.categoryId = categoryId;
         this.cityId = cityId;
+        this.itemCondition = itemCondition;
     }
 
     public String getTitle() {
@@ -61,14 +60,6 @@ public class AdvertisementCreateRequest {
         this.price = price;
     }
 
-    public Integer getOwnerId() {
-        return ownerId;
-    }
-
-    public void setOwnerId(Integer ownerId) {
-        this.ownerId = ownerId;
-    }
-
     public Integer getCategoryId() {
         return categoryId;
     }
@@ -83,5 +74,13 @@ public class AdvertisementCreateRequest {
 
     public void setCityId(Integer cityId) {
         this.cityId = cityId;
+    }
+
+    public ItemCondition getItemCondition() {
+        return itemCondition;
+    }
+
+    public void setItemCondition(ItemCondition itemCondition) {
+        this.itemCondition = itemCondition;
     }
 }
