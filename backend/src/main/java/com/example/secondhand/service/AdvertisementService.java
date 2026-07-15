@@ -198,4 +198,30 @@ public class AdvertisementService {
             advertisement.setCity(city);
         }
     }
+
+    @Transactional
+    public void softDelete(Integer adId, Integer userId) {
+
+        Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
+
+        if(foundAdvertisement.isEmpty()) {
+            throw new NotFoundException("Advertisement not found");
+        }
+
+        Advertisement advertisement = foundAdvertisement.get();
+
+        if (!advertisement.getOwner().getId().equals(userId)) {
+            throw new NotAllowedException("You can't delete this advertisement because you don't own it");
+        }
+
+        if (AdStatus.DELETED == advertisement.getAdStatus()) {
+            throw new NotAllowedException("This advertisement is already deleted");
+        }
+
+        if (AdStatus.SOLD == advertisement.getAdStatus()) {
+            throw new NotAllowedException("You can't delete a sold advertisement");
+        }
+
+        advertisement.setAdStatus(AdStatus.DELETED);
+    }
 }
