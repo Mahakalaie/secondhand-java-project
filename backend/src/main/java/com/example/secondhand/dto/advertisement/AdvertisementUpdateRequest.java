@@ -1,5 +1,6 @@
 package com.example.secondhand.dto.advertisement;
 
+import com.example.secondhand.entity.ItemCondition;
 import jakarta.validation.constraints.Positive;
 
 public class AdvertisementUpdateRequest {
@@ -12,6 +13,8 @@ public class AdvertisementUpdateRequest {
     private Long price;
 
     private Integer cityId;
+
+    private ItemCondition itemCondition;
 
     public String getTitle() {
         return title;
@@ -43,5 +46,13 @@ public class AdvertisementUpdateRequest {
 
     public void setCityId(Integer cityId) {
         this.cityId = cityId;
+    }
+
+    public ItemCondition getItemCondition() {
+        return itemCondition;
+    }
+
+    public void setItemCondition(ItemCondition itemCondition) {
+        this.itemCondition = itemCondition;
     }
 }

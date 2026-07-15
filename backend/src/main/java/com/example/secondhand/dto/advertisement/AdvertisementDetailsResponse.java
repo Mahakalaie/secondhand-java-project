@@ -14,12 +14,13 @@ public class AdvertisementDetailsResponse {
     private String status;
     private LocalDateTime createdAt;
     private String sellerUsername;
+    private String itemCondition;
     private List<String> imageUrls;
 
     public AdvertisementDetailsResponse() {
     }
 
-    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, List<String> imageUrls) {
+    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, String itemCondition, List<String> imageUrls) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -29,6 +30,7 @@ public class AdvertisementDetailsResponse {
         this.status = status;
         this.createdAt = createdAt;
         this.sellerUsername = sellerUsername;
+        this.itemCondition = itemCondition;
         this.imageUrls = imageUrls;
     }
 
@@ -66,6 +68,10 @@ public class AdvertisementDetailsResponse {
 
     public String getSellerUsername() {
         return sellerUsername;
+    }
+
+    public String getItemCondition() {
+        return itemCondition;
     }
 
     public List<String> getImageUrls() {
@@ -106,6 +112,10 @@ public class AdvertisementDetailsResponse {
 
     public void setSellerUsername(String sellerUsername) {
         this.sellerUsername = sellerUsername;
+    }
+
+    public void setItemCondition(String itemCondition) {
+        this.itemCondition = itemCondition;
     }
 
     public void setImageUrls(List<String> imageUrls) {
