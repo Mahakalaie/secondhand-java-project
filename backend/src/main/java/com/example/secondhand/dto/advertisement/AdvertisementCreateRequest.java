@@ -18,10 +18,10 @@ public class AdvertisementCreateRequest {
     @NotNull(message = "no user found to create an advertisement")
     private Integer ownerId;
 
-    @NotBlank(message = "category can't be empty")
+    @NotNull(message = "category can't be empty")
     private Integer categoryId;
 
-    @NotBlank(message = "city can't be empty")
+    @NotNull(message = "city can't be empty")
     private Integer cityId;
 
     public AdvertisementCreateRequest() {

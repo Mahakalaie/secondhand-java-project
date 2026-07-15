@@ -2,21 +2,23 @@ package com.example.secondhand.service;
 
 import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
 import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
+import com.example.secondhand.dto.advertisement.AdvertisementDetailsResponse;
 import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
 import com.example.secondhand.entity.*;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
+import com.example.secondhand.repository.AdImageRepository;
 import com.example.secondhand.repository.AdvertisementRepository;
 import com.example.secondhand.repository.CategoryRepository;
 import com.example.secondhand.repository.CityRepository;
 import com.example.secondhand.repository.UserRepository;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AdvertisementService {
@@ -25,13 +27,14 @@ public class AdvertisementService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final CityRepository cityRepository;
+    private final AdImageRepository adImageRepository;
 
-    public AdvertisementService(AdvertisementRepository advertisementRepository, UserRepository userRepository,
-                                CategoryRepository categoryRepository, CityRepository cityRepository) {
+    public AdvertisementService(AdvertisementRepository advertisementRepository, UserRepository userRepository, CategoryRepository categoryRepository, CityRepository cityRepository, AdImageRepository adImageRepository) {
         this.advertisementRepository = advertisementRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.cityRepository = cityRepository;
+        this.adImageRepository = adImageRepository;
     }
 
     @Transactional
@@ -44,17 +47,17 @@ public class AdvertisementService {
 
         User user = foundUser.get();
 
-        if(UserStatus.ACTIVE != user.getUserStatus()) {
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
             throw new NotAllowedException("Can't create advertisement because account is not active");
         }
 
-        if(UserRole.ADMIN == user.getUserRole()) {
+        if (UserRole.ADMIN == user.getUserRole()) {
             throw new NotAllowedException("Admins can't create advertisements");
         }
 
         Optional<Category> foundCategory = categoryRepository.findById(request.getCategoryId());
 
-        if(foundCategory.isEmpty()) {
+        if (foundCategory.isEmpty()) {
             throw new NotFoundException("Category not found");
         }
 
@@ -62,24 +65,23 @@ public class AdvertisementService {
 
         Optional<City> foundCity = cityRepository.findById(request.getCityId());
 
-        if(foundCity.isEmpty()) {
+        if (foundCity.isEmpty()) {
             throw new NotFoundException("City not found");
         }
 
         City city = foundCity.get();
 
-        Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(),
-                user, category, city);
+        Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(), user, category, city);
 
         Advertisement savedAd = advertisementRepository.save(advertisement);
 
         return new AdvertisementCreatedResponse(savedAd.getId(), category.getId());
     }
-    
+
     @Transactional(readOnly = true)
     public List<AdvertisementListResponse> getActiveAdvertisements() {
 
-        List<Advertisement> advertisements = advertisementRepository.findAllByAdStatus(AdStatus.ACTIVE);
+        List<Advertisement> advertisements = advertisementRepository.findAllByAdStatusOrderByCreatedAtDesc(AdStatus.ACTIVE);
 
         List<AdvertisementListResponse> responses = new ArrayList<>();
 
@@ -93,11 +95,57 @@ public class AdvertisementService {
             String status = advertisement.getAdStatus().name();
             LocalDateTime createdAt = advertisement.getCreatedAt();
 
-            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt);
+            List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
+
+            String firstImageUrl = null;
+
+            if (!images.isEmpty()) {
+                firstImageUrl = images.get(0).getUrl();
+            }
+
+            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl);
 
             responses.add(response);
         }
 
         return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public AdvertisementDetailsResponse getAdvertisementDetails(Integer advertisementId) {
+
+        Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(advertisementId);
+
+        if (foundAdvertisement.isEmpty()) {
+            throw new NotFoundException("Advertisement not found");
+        }
+
+        Advertisement advertisement = foundAdvertisement.get();
+
+        if (advertisement.getAdStatus() != AdStatus.ACTIVE) {
+            throw new NotFoundException("Advertisement not found");
+        }
+
+        Integer id = advertisement.getId();
+        String title = advertisement.getTitle();
+        String description = advertisement.getDescription();
+        long price = advertisement.getPrice();
+        String categoryName = advertisement.getCategory().getName();
+        String cityName = advertisement.getCity().getName();
+        String status = advertisement.getAdStatus().name();
+        LocalDateTime createdAt = advertisement.getCreatedAt();
+        String sellerUsername = advertisement.getOwner().getUsername();
+
+        List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
+
+        List<String> imageUrls = new ArrayList<>();
+
+        for (AdImage image : images) {
+            imageUrls.add(image.getUrl());
+        }
+
+        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, imageUrls);
+
+        return response;
     }
 }
