@@ -1,9 +1,6 @@
 package com.example.secondhand.controller;
 
-import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
-import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
-import com.example.secondhand.dto.advertisement.AdvertisementDetailsResponse;
-import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
+import com.example.secondhand.dto.advertisement.*;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.AdvertisementService;
 import com.example.secondhand.service.JwtService;
@@ -11,7 +8,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/advertisements")
@@ -56,5 +56,34 @@ public class AdvertisementController {
     @GetMapping("/{id}")
     public AdvertisementDetailsResponse getAdvertisementDetails(@PathVariable Integer id) {
         return advertisementService.getAdvertisementDetails(id);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> updateAdvertisement(
+            @PathVariable Integer id,
+            @Valid @RequestBody AdvertisementUpdateRequest request,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String cleanHeader = authHeader.trim();
+
+        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
+            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
+        }
+
+        String token = cleanHeader.substring("bearer ".length()).trim();
+
+        if (!jwtService.isTokenValid(token)) {
+            throw new BadTokenException("Token is expired or invalid!");
+        }
+
+        Integer userId = jwtService.getUserId(token);
+
+        advertisementService.update(request, id, userId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Advertisement updated successfully");
+        response.put("status", 200);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
