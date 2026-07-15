@@ -26,9 +26,7 @@ public class AdvertisementController {
     }
 
     @PostMapping
-    public ResponseEntity<AdvertisementCreatedResponse> createAdvertisement(
-            @Valid @RequestBody AdvertisementCreateRequest request,
-            @RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<AdvertisementCreatedResponse> createAdvertisement(@Valid @RequestBody AdvertisementCreateRequest request, @RequestHeader("Authorization") String authHeader) {
 
         String cleanHeader = authHeader.trim();
 
@@ -53,16 +51,18 @@ public class AdvertisementController {
         return advertisementService.getActiveAdvertisements();
     }
 
+    @GetMapping("/search")
+    public List<AdvertisementListResponse> searchAdvertisements(@RequestParam(required = false) String keyword, @RequestParam(required = false) Integer categoryId, @RequestParam(required = false) Integer cityId, @RequestParam(required = false) Long minPrice, @RequestParam(required = false) Long maxPrice, @RequestParam(required = false) String sort) {
+        return advertisementService.searchAdvertisements(keyword, categoryId, cityId, minPrice, maxPrice, sort);
+    }
+
     @GetMapping("/{id}")
     public AdvertisementDetailsResponse getAdvertisementDetails(@PathVariable Integer id) {
         return advertisementService.getAdvertisementDetails(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateAdvertisement(
-            @PathVariable Integer id,
-            @Valid @RequestBody AdvertisementUpdateRequest request,
-            @RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<Map<String, Object>> updateAdvertisement(@PathVariable Integer id, @Valid @RequestBody AdvertisementUpdateRequest request, @RequestHeader("Authorization") String authHeader) {
 
         String cleanHeader = authHeader.trim();
 
@@ -88,9 +88,7 @@ public class AdvertisementController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> deleteAdvertisement(
-            @PathVariable Integer id,
-            @RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<Map<String, Object>> deleteAdvertisement(@PathVariable Integer id, @RequestHeader("Authorization") String authHeader) {
 
         String cleanHeader = authHeader.trim();
 
