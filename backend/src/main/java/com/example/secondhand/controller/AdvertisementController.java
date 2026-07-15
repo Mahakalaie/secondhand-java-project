@@ -1,6 +1,7 @@
 package com.example.secondhand.controller;
 
 import com.example.secondhand.dto.advertisement.*;
+import com.example.secondhand.entity.ItemCondition;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.AdvertisementService;
 import com.example.secondhand.service.JwtService;
@@ -52,8 +53,8 @@ public class AdvertisementController {
     }
 
     @GetMapping("/search")
-    public List<AdvertisementListResponse> searchAdvertisements(@RequestParam(required = false) String keyword, @RequestParam(required = false) Integer categoryId, @RequestParam(required = false) Integer cityId, @RequestParam(required = false) Long minPrice, @RequestParam(required = false) Long maxPrice, @RequestParam(required = false) String sort) {
-        return advertisementService.searchAdvertisements(keyword, categoryId, cityId, minPrice, maxPrice, sort);
+    public List<AdvertisementListResponse> searchAdvertisements(@RequestParam(required = false) String keyword, @RequestParam(required = false) Integer categoryId, @RequestParam(required = false) Integer cityId, @RequestParam(required = false) Long minPrice, @RequestParam(required = false) Long maxPrice, @RequestParam(required = false) ItemCondition itemCondition, @RequestParam(required = false) String sort) {
+        return advertisementService.searchAdvertisements(keyword, categoryId, cityId, minPrice, maxPrice, itemCondition, sort);
     }
 
     @GetMapping("/{id}")
@@ -114,9 +115,7 @@ public class AdvertisementController {
     }
 
     @PutMapping("/{id}/sold")
-    public ResponseEntity<Map<String, Object>> markAdvertisementAsSold(
-            @PathVariable Integer id,
-            @RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<Map<String, Object>> markAdvertisementAsSold(@PathVariable Integer id, @RequestHeader("Authorization") String authHeader) {
 
         String cleanHeader = authHeader.trim();
 
