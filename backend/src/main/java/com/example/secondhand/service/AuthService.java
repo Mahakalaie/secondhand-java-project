@@ -3,7 +3,9 @@ package com.example.secondhand.service;
 import com.example.secondhand.dto.auth.LoginRequest;
 import com.example.secondhand.dto.auth.LoginResponse;
 import com.example.secondhand.entity.User;
+import com.example.secondhand.entity.UserStatus;
 import com.example.secondhand.exception.InvalidPasswordException;
+import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
 import com.example.secondhand.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +35,10 @@ public class AuthService {
         }
 
         User user = foundUser.get();
+
+        if (user.getUserStatus() != UserStatus.ACTIVE) {
+            throw new NotAllowedException("Account is blocked or not active");
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidPasswordException("Password is wrong");
