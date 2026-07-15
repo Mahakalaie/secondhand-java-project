@@ -11,11 +11,12 @@ public class AdvertisementListResponse {
     private String cityName;
     private String status;
     private LocalDateTime createdAt;
+    private String firstImageUrl;
 
     public AdvertisementListResponse() {
     }
 
-    public AdvertisementListResponse(Integer id, String title, long price, String categoryName, String cityName, String status, LocalDateTime createdAt) {
+    public AdvertisementListResponse(Integer id, String title, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String firstImageUrl) {
         this.id = id;
         this.title = title;
         this.price = price;
@@ -23,6 +24,7 @@ public class AdvertisementListResponse {
         this.cityName = cityName;
         this.status = status;
         this.createdAt = createdAt;
+        this.firstImageUrl = firstImageUrl;
     }
 
     public Integer getId() {
@@ -53,6 +55,10 @@ public class AdvertisementListResponse {
         return createdAt;
     }
 
+    public String getFirstImageUrl() {
+        return firstImageUrl;
+    }
+
     public void setId(Integer id) {
         this.id = id;
     }
@@ -79,5 +85,9 @@ public class AdvertisementListResponse {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public void setFirstImageUrl(String firstImageUrl) {
+        this.firstImageUrl = firstImageUrl;
     }
 }
