@@ -109,6 +109,73 @@ public class AdvertisementService {
     }
 
     @Transactional(readOnly = true)
+    public List<AdvertisementListResponse> searchAdvertisements(String keyword, Integer categoryId, Integer cityId, Long minPrice, Long maxPrice, String sort) {
+
+        List<Advertisement> advertisements;
+
+        if (sort != null && sort.equals("price_asc")) {
+            advertisements = advertisementRepository.findAllByAdStatusOrderByPriceAsc(AdStatus.ACTIVE);
+        } else if (sort != null && sort.equals("price_desc")) {
+            advertisements = advertisementRepository.findAllByAdStatusOrderByPriceDesc(AdStatus.ACTIVE);
+        } else {
+            advertisements = advertisementRepository.findAllByAdStatusOrderByCreatedAtDesc(AdStatus.ACTIVE);
+        }
+
+        List<AdvertisementListResponse> responses = new ArrayList<>();
+
+        for (Advertisement advertisement : advertisements) {
+
+            if (keyword != null && !keyword.isBlank()) {
+                String keywordLower = keyword.toLowerCase();
+                String titleLower = advertisement.getTitle().toLowerCase();
+                String descriptionLower = advertisement.getDescription().toLowerCase();
+
+                if (!titleLower.contains(keywordLower) && !descriptionLower.contains(keywordLower)) {
+                    continue;
+                }
+            }
+
+            if (categoryId != null && !advertisement.getCategory().getId().equals(categoryId)) {
+                continue;
+            }
+
+            if (cityId != null && !advertisement.getCity().getId().equals(cityId)) {
+                continue;
+            }
+
+            if (minPrice != null && advertisement.getPrice() < minPrice) {
+                continue;
+            }
+
+            if (maxPrice != null && advertisement.getPrice() > maxPrice) {
+                continue;
+            }
+
+            Integer id = advertisement.getId();
+            String title = advertisement.getTitle();
+            long price = advertisement.getPrice();
+            String categoryName = advertisement.getCategory().getName();
+            String cityName = advertisement.getCity().getName();
+            String status = advertisement.getAdStatus().name();
+            LocalDateTime createdAt = advertisement.getCreatedAt();
+
+            List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
+
+            String firstImageUrl = null;
+
+            if (!images.isEmpty()) {
+                firstImageUrl = images.get(0).getUrl();
+            }
+
+            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl);
+
+            responses.add(response);
+        }
+
+        return responses;
+    }
+
+    @Transactional(readOnly = true)
     public AdvertisementDetailsResponse getAdvertisementDetails(Integer advertisementId) {
 
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(advertisementId);
@@ -151,7 +218,7 @@ public class AdvertisementService {
 
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
-        if(foundAdvertisement.isEmpty()) {
+        if (foundAdvertisement.isEmpty()) {
             throw new NotFoundException("Advertisement not found");
         }
 
@@ -163,26 +230,17 @@ public class AdvertisementService {
 
         AdStatus adStatus = advertisement.getAdStatus();
 
-        if(AdStatus.REJECTED == adStatus) {
+        if (AdStatus.REJECTED == adStatus) {
             throw new NotAllowedException("You can't edit a rejected advertisement");
         }
 
-        if(AdStatus.DELETED == adStatus) {
+        if (AdStatus.DELETED == adStatus) {
             throw new NotAllowedException("You can't edit a deleted advertisement");
         }
 
-        if(AdStatus.SOLD == adStatus) {
+        if (AdStatus.SOLD == adStatus) {
             throw new NotAllowedException("You can't edit a sold advertisement");
         }
-
-        Optional<City> foundCity = cityRepository.findById(request.getCityId());
-
-        if (foundCity.isEmpty()) {
-            throw new NotFoundException("City not found");
-        }
-
-        City city = foundCity.get();
-
 
         if (request.getTitle() != null) {
             advertisement.setTitle(request.getTitle());
@@ -197,6 +255,14 @@ public class AdvertisementService {
         }
 
         if (request.getCityId() != null) {
+            Optional<City> foundCity = cityRepository.findById(request.getCityId());
+
+            if (foundCity.isEmpty()) {
+                throw new NotFoundException("City not found");
+            }
+
+            City city = foundCity.get();
+
             advertisement.setCity(city);
         }
     }
@@ -206,7 +272,7 @@ public class AdvertisementService {
 
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
-        if(foundAdvertisement.isEmpty()) {
+        if (foundAdvertisement.isEmpty()) {
             throw new NotFoundException("Advertisement not found");
         }
 
@@ -234,7 +300,7 @@ public class AdvertisementService {
 
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
-        if(foundAdvertisement.isEmpty()) {
+        if (foundAdvertisement.isEmpty()) {
             throw new NotFoundException("Advertisement not found");
         }
 
