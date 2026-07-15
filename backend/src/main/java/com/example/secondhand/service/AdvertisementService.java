@@ -161,15 +161,17 @@ public class AdvertisementService {
             throw new NotAllowedException("You can't edit this advertisement because you don't own it");
         }
 
-        if(AdStatus.REJECTED == advertisement.getAdStatus()) {
+        AdStatus adStatus = advertisement.getAdStatus();
+
+        if(AdStatus.REJECTED == adStatus) {
             throw new NotAllowedException("You can't edit a rejected advertisement");
         }
 
-        if(AdStatus.DELETED == advertisement.getAdStatus()) {
+        if(AdStatus.DELETED == adStatus) {
             throw new NotAllowedException("You can't edit a deleted advertisement");
         }
 
-        if(AdStatus.SOLD == advertisement.getAdStatus()) {
+        if(AdStatus.SOLD == adStatus) {
             throw new NotAllowedException("You can't edit a sold advertisement");
         }
 
@@ -214,14 +216,52 @@ public class AdvertisementService {
             throw new NotAllowedException("You can't delete this advertisement because you don't own it");
         }
 
-        if (AdStatus.DELETED == advertisement.getAdStatus()) {
+        AdStatus adStatus = advertisement.getAdStatus();
+
+        if (AdStatus.DELETED == adStatus) {
             throw new NotAllowedException("This advertisement is already deleted");
         }
 
-        if (AdStatus.SOLD == advertisement.getAdStatus()) {
+        if (AdStatus.SOLD == adStatus) {
             throw new NotAllowedException("You can't delete a sold advertisement");
         }
 
         advertisement.setAdStatus(AdStatus.DELETED);
+    }
+
+    @Transactional
+    public void markAsSold(Integer adId, Integer userId) {
+
+        Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
+
+        if(foundAdvertisement.isEmpty()) {
+            throw new NotFoundException("Advertisement not found");
+        }
+
+        Advertisement advertisement = foundAdvertisement.get();
+
+        if (!advertisement.getOwner().getId().equals(userId)) {
+            throw new NotAllowedException("You can't mark this advertisement as sold because you don't own it");
+        }
+
+        AdStatus adStatus = advertisement.getAdStatus();
+
+        if (AdStatus.DELETED == adStatus) {
+            throw new NotAllowedException("You can't mark a deleted advertisement as sold");
+        }
+
+        if (AdStatus.REJECTED == adStatus) {
+            throw new NotAllowedException("You can't mark a rejected advertisement as sold");
+        }
+
+        if (AdStatus.SOLD == adStatus) {
+            throw new NotAllowedException("This advertisement is already marked as sold");
+        }
+
+        if (AdStatus.PENDING == adStatus) {
+            throw new NotAllowedException("You can't mark a pending advertisement as sold");
+        }
+
+        advertisement.setAdStatus(AdStatus.SOLD);
     }
 }
