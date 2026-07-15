@@ -20,6 +20,10 @@ public class Advertisement {
     @Column(name = "price", nullable = false)
     private long price;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "item_condition")
+    private ItemCondition itemCondition;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -46,6 +50,19 @@ public class Advertisement {
         this.owner = owner;
         this.category = category;
         this.city = city;
+        this.itemCondition = ItemCondition.USED;
+        adStatus = AdStatus.PENDING;
+        createdAt = LocalDateTime.now();
+    }
+
+    public Advertisement(String title, String description, long price, ItemCondition itemCondition, User owner, Category category, City city) {
+        this.title = title;
+        this.description = description;
+        this.price = price;
+        this.itemCondition = itemCondition;
+        this.owner = owner;
+        this.category = category;
+        this.city = city;
         adStatus = AdStatus.PENDING;
         createdAt = LocalDateTime.now();
     }
@@ -56,8 +73,13 @@ public class Advertisement {
     private void prePersist() {
         createdAt = LocalDateTime.now();
 
-        if(adStatus == null)
+        if (adStatus == null) {
             adStatus = AdStatus.PENDING;
+        }
+
+        if (itemCondition == null) {
+            itemCondition = ItemCondition.USED;
+        }
     }
 
     public Integer getId() {
@@ -86,6 +108,14 @@ public class Advertisement {
 
     public void setPrice(long price) {
         this.price = price;
+    }
+
+    public ItemCondition getItemCondition() {
+        return itemCondition;
+    }
+
+    public void setItemCondition(ItemCondition itemCondition) {
+        this.itemCondition = itemCondition;
     }
 
     public User getOwner() {
