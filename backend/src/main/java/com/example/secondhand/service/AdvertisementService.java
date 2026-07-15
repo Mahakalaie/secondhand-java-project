@@ -1,9 +1,6 @@
 package com.example.secondhand.service;
 
-import com.example.secondhand.dto.advertisement.AdvertisementCreateRequest;
-import com.example.secondhand.dto.advertisement.AdvertisementCreatedResponse;
-import com.example.secondhand.dto.advertisement.AdvertisementDetailsResponse;
-import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
+import com.example.secondhand.dto.advertisement.*;
 import com.example.secondhand.entity.*;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
@@ -147,5 +144,58 @@ public class AdvertisementService {
         AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, imageUrls);
 
         return response;
+    }
+
+    @Transactional
+    public void update(AdvertisementUpdateRequest request, Integer adId, Integer userId) {
+
+        Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
+
+        if(foundAdvertisement.isEmpty()) {
+            throw new NotFoundException("Advertisement not found");
+        }
+
+        Advertisement advertisement = foundAdvertisement.get();
+
+        if (!advertisement.getOwner().getId().equals(userId)) {
+            throw new NotAllowedException("You can't edit this advertisement because you don't own it");
+        }
+
+        if(AdStatus.REJECTED == advertisement.getAdStatus()) {
+            throw new NotAllowedException("You can't edit a rejected advertisement");
+        }
+
+        if(AdStatus.DELETED == advertisement.getAdStatus()) {
+            throw new NotAllowedException("You can't edit a deleted advertisement");
+        }
+
+        if(AdStatus.SOLD == advertisement.getAdStatus()) {
+            throw new NotAllowedException("You can't edit a sold advertisement");
+        }
+
+        Optional<City> foundCity = cityRepository.findById(request.getCityId());
+
+        if (foundCity.isEmpty()) {
+            throw new NotFoundException("City not found");
+        }
+
+        City city = foundCity.get();
+
+
+        if (request.getTitle() != null) {
+            advertisement.setTitle(request.getTitle());
+        }
+
+        if (request.getDescription() != null) {
+            advertisement.setDescription(request.getDescription());
+        }
+
+        if (request.getPrice() != null) {
+            advertisement.setPrice(request.getPrice().longValue());
+        }
+
+        if (request.getCityId() != null) {
+            advertisement.setCity(city);
+        }
     }
 }
