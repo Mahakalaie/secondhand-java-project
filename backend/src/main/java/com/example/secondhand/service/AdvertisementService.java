@@ -68,7 +68,13 @@ public class AdvertisementService {
 
         City city = foundCity.get();
 
-        Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(), user, category, city);
+        ItemCondition itemCondition = request.getItemCondition();
+
+        if (itemCondition == null) {
+            itemCondition = ItemCondition.USED;
+        }
+
+        Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(), itemCondition, user, category, city);
 
         Advertisement savedAd = advertisementRepository.save(advertisement);
 
@@ -92,6 +98,12 @@ public class AdvertisementService {
             String status = advertisement.getAdStatus().name();
             LocalDateTime createdAt = advertisement.getCreatedAt();
 
+            String itemCondition = "USED";
+
+            if (advertisement.getItemCondition() != null) {
+                itemCondition = advertisement.getItemCondition().name();
+            }
+
             List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
 
             String firstImageUrl = null;
@@ -100,7 +112,7 @@ public class AdvertisementService {
                 firstImageUrl = images.get(0).getUrl();
             }
 
-            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl);
+            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl, itemCondition);
 
             responses.add(response);
         }
@@ -109,7 +121,7 @@ public class AdvertisementService {
     }
 
     @Transactional(readOnly = true)
-    public List<AdvertisementListResponse> searchAdvertisements(String keyword, Integer categoryId, Integer cityId, Long minPrice, Long maxPrice, String sort) {
+    public List<AdvertisementListResponse> searchAdvertisements(String keyword, Integer categoryId, Integer cityId, Long minPrice, Long maxPrice, ItemCondition itemCondition, String sort) {
 
         List<Advertisement> advertisements;
 
@@ -151,6 +163,16 @@ public class AdvertisementService {
                 continue;
             }
 
+            ItemCondition currentItemCondition = advertisement.getItemCondition();
+
+            if (currentItemCondition == null) {
+                currentItemCondition = ItemCondition.USED;
+            }
+
+            if (itemCondition != null && currentItemCondition != itemCondition) {
+                continue;
+            }
+
             Integer id = advertisement.getId();
             String title = advertisement.getTitle();
             long price = advertisement.getPrice();
@@ -158,6 +180,8 @@ public class AdvertisementService {
             String cityName = advertisement.getCity().getName();
             String status = advertisement.getAdStatus().name();
             LocalDateTime createdAt = advertisement.getCreatedAt();
+
+            String condition = currentItemCondition.name();
 
             List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
 
@@ -167,7 +191,7 @@ public class AdvertisementService {
                 firstImageUrl = images.get(0).getUrl();
             }
 
-            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl);
+            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl, condition);
 
             responses.add(response);
         }
@@ -200,6 +224,12 @@ public class AdvertisementService {
         LocalDateTime createdAt = advertisement.getCreatedAt();
         String sellerUsername = advertisement.getOwner().getUsername();
 
+        String itemCondition = "USED";
+
+        if (advertisement.getItemCondition() != null) {
+            itemCondition = advertisement.getItemCondition().name();
+        }
+
         List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
 
         List<String> imageUrls = new ArrayList<>();
@@ -208,7 +238,7 @@ public class AdvertisementService {
             imageUrls.add(image.getUrl());
         }
 
-        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, imageUrls);
+        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls);
 
         return response;
     }
@@ -264,6 +294,10 @@ public class AdvertisementService {
             City city = foundCity.get();
 
             advertisement.setCity(city);
+        }
+
+        if (request.getItemCondition() != null) {
+            advertisement.setItemCondition(request.getItemCondition());
         }
     }
 
