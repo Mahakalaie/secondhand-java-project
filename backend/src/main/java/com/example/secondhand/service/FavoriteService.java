@@ -69,4 +69,26 @@ public class FavoriteService {
         Favorite favorite = new Favorite(user, advertisement);
         favoriteRepository.save(favorite);
     }
+
+    @Transactional
+    public void removeFavorite(Integer advertisementId, Integer userId) {
+
+        Optional<User> foundUser = userRepository.findById(userId);
+
+        if (foundUser.isEmpty()) {
+            throw new NotFoundException("User not found");
+        }
+
+        User user = foundUser.get();
+
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
+            throw new NotAllowedException("Can't remove from favorites because your account is not active");
+        }
+
+        if (!favoriteRepository.existsByUserIdAndAdvertisementId(userId, advertisementId)) {
+            throw new NotFoundException("This advertisement is not in your favorites list");
+        }
+
+        favoriteRepository.deleteByUserIdAndAdvertisementId(userId, advertisementId);
+    }
 }
