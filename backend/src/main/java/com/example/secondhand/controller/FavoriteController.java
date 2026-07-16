@@ -51,4 +51,32 @@ public class FavoriteController {
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    @DeleteMapping("/{advertisementId}")
+    public ResponseEntity<Map<String, Object>> removeFavorite(
+            @PathVariable Integer advertisementId,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String cleanHeader = authHeader.trim();
+
+        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
+            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
+        }
+
+        String token = cleanHeader.substring("bearer ".length()).trim();
+
+        if (!jwtService.isTokenValid(token)) {
+            throw new BadTokenException("Token is expired or invalid!");
+        }
+
+        Integer userId = jwtService.getUserId(token);
+
+        favoriteService.removeFavorite(advertisementId, userId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Advertisement successfully removed from favorites");
+        response.put("status", 200);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }
