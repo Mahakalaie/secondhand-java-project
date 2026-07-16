@@ -16,6 +16,18 @@ public class AdvertisementUpdateRequest {
 
     private ItemCondition itemCondition;
 
+    public AdvertisementUpdateRequest() {
+    }
+
+    public AdvertisementUpdateRequest(String title, String description, Long price, Integer cityId,
+                                      ItemCondition itemCondition) {
+        this.title = title;
+        this.description = description;
+        this.price = price;
+        this.cityId = cityId;
+        this.itemCondition = itemCondition;
+    }
+
     public String getTitle() {
         return title;
     }

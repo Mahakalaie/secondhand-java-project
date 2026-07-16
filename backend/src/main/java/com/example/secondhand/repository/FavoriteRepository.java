@@ -11,7 +11,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Integer> {
 
     boolean existsByUserIdAndAdvertisementId(Integer userId, Integer advertisementId);
 
-    List<Favorite> findAllByUserId(Integer userId);
+    List<Favorite> findAllByUserIdOrderByIdDesc(Integer userId);
 
     void deleteByUserIdAndAdvertisementId(Integer userId, Integer advertisementId);
 }
