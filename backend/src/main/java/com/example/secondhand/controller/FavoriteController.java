@@ -1,5 +1,6 @@
 package com.example.secondhand.controller;
 
+import com.example.secondhand.dto.advertisement.AdvertisementListResponse;
 import com.example.secondhand.dto.favorite.FavoriteRequest;
 import com.example.secondhand.exception.BadTokenException;
 import com.example.secondhand.service.FavoriteService;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -78,5 +80,26 @@ public class FavoriteController {
         response.put("status", 200);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping
+    public List<AdvertisementListResponse> getUserFavorites(
+            @RequestHeader("Authorization") String authHeader) {
+
+        String cleanHeader = authHeader.trim();
+
+        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
+            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
+        }
+
+        String token = cleanHeader.substring("bearer ".length()).trim();
+
+        if (!jwtService.isTokenValid(token)) {
+            throw new BadTokenException("Token is expired or invalid!");
+        }
+
+        Integer userId = jwtService.getUserId(token);
+
+        return favoriteService.getUserFavorites(userId);
     }
 }
