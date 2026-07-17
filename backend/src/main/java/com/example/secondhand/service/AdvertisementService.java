@@ -5,6 +5,7 @@ import com.example.secondhand.entity.*;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
 import com.example.secondhand.repository.AdImageRepository;
+import com.example.secondhand.repository.AdvertisementAttributeRepository;
 import com.example.secondhand.repository.AdvertisementRepository;
 import com.example.secondhand.repository.CategoryRepository;
 import com.example.secondhand.repository.CityRepository;
@@ -25,13 +26,15 @@ public class AdvertisementService {
     private final CategoryRepository categoryRepository;
     private final CityRepository cityRepository;
     private final AdImageRepository adImageRepository;
+    private final AdvertisementAttributeRepository advertisementAttributeRepository;
 
-    public AdvertisementService(AdvertisementRepository advertisementRepository, UserRepository userRepository, CategoryRepository categoryRepository, CityRepository cityRepository, AdImageRepository adImageRepository) {
+    public AdvertisementService(AdvertisementRepository advertisementRepository, UserRepository userRepository, CategoryRepository categoryRepository, CityRepository cityRepository, AdImageRepository adImageRepository, AdvertisementAttributeRepository advertisementAttributeRepository) {
         this.advertisementRepository = advertisementRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.cityRepository = cityRepository;
         this.adImageRepository = adImageRepository;
+        this.advertisementAttributeRepository = advertisementAttributeRepository;
     }
 
     @Transactional
@@ -77,6 +80,8 @@ public class AdvertisementService {
         Advertisement advertisement = new Advertisement(request.getTitle(), request.getDescription(), request.getPrice(), itemCondition, user, category, city);
 
         Advertisement savedAd = advertisementRepository.save(advertisement);
+
+        saveAttributes(savedAd, request.getAttributes());
 
         return new AdvertisementCreatedResponse(savedAd.getId(), category.getId());
     }
@@ -238,7 +243,16 @@ public class AdvertisementService {
             imageUrls.add(image.getUrl());
         }
 
-        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls);
+        List<AdvertisementAttribute> attributes = advertisementAttributeRepository.findAllByAdvertisementId(id);
+
+        List<AdvertisementAttributeRequest> attributeResponses = new ArrayList<>();
+
+        for (AdvertisementAttribute attribute : attributes) {
+            AdvertisementAttributeRequest attributeResponse = new AdvertisementAttributeRequest(attribute.getAttributeName(), attribute.getAttributeValue());
+            attributeResponses.add(attributeResponse);
+        }
+
+        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls, attributeResponses);
 
         return response;
     }
@@ -298,6 +312,11 @@ public class AdvertisementService {
 
         if (request.getItemCondition() != null) {
             advertisement.setItemCondition(request.getItemCondition());
+        }
+
+        if (request.getAttributes() != null) {
+            advertisementAttributeRepository.deleteAllByAdvertisementId(adId);
+            saveAttributes(advertisement, request.getAttributes());
         }
     }
 
@@ -363,5 +382,34 @@ public class AdvertisementService {
         }
 
         advertisement.setAdStatus(AdStatus.SOLD);
+    }
+
+    private void saveAttributes(Advertisement advertisement, List<AdvertisementAttributeRequest> attributes) {
+
+        if (attributes == null) {
+            return;
+        }
+
+        for (AdvertisementAttributeRequest attributeRequest : attributes) {
+
+            if (attributeRequest == null) {
+                continue;
+            }
+
+            String attributeName = attributeRequest.getAttributeName();
+            String attributeValue = attributeRequest.getAttributeValue();
+
+            if (attributeName == null || attributeName.isBlank()) {
+                throw new NotAllowedException("Attribute name can't be empty");
+            }
+
+            if (attributeValue == null || attributeValue.isBlank()) {
+                throw new NotAllowedException("Attribute value can't be empty");
+            }
+
+            AdvertisementAttribute attribute = new AdvertisementAttribute(advertisement, attributeName.trim(), attributeValue.trim());
+
+            advertisementAttributeRepository.save(attribute);
+        }
     }
 }
