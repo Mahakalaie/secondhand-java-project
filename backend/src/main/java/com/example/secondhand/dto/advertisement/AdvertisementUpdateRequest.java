@@ -3,6 +3,8 @@ package com.example.secondhand.dto.advertisement;
 import com.example.secondhand.entity.ItemCondition;
 import jakarta.validation.constraints.Positive;
 
+import java.util.List;
+
 public class AdvertisementUpdateRequest {
 
     private String title;
@@ -16,16 +18,18 @@ public class AdvertisementUpdateRequest {
 
     private ItemCondition itemCondition;
 
+    private List<AdvertisementAttributeRequest> attributes;
+
     public AdvertisementUpdateRequest() {
     }
 
-    public AdvertisementUpdateRequest(String title, String description, Long price, Integer cityId,
-                                      ItemCondition itemCondition) {
+    public AdvertisementUpdateRequest(String title, String description, Long price, Integer cityId, ItemCondition itemCondition, List<AdvertisementAttributeRequest> attributes) {
         this.title = title;
         this.description = description;
         this.price = price;
         this.cityId = cityId;
         this.itemCondition = itemCondition;
+        this.attributes = attributes;
     }
 
     public String getTitle() {
@@ -66,5 +70,13 @@ public class AdvertisementUpdateRequest {
 
     public void setItemCondition(ItemCondition itemCondition) {
         this.itemCondition = itemCondition;
+    }
+
+    public List<AdvertisementAttributeRequest> getAttributes() {
+        return attributes;
+    }
+
+    public void setAttributes(List<AdvertisementAttributeRequest> attributes) {
+        this.attributes = attributes;
     }
 }

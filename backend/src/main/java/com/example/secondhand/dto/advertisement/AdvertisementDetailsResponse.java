@@ -16,11 +16,12 @@ public class AdvertisementDetailsResponse {
     private String sellerUsername;
     private String itemCondition;
     private List<String> imageUrls;
+    private List<AdvertisementAttributeRequest> attributes;
 
     public AdvertisementDetailsResponse() {
     }
 
-    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, String itemCondition, List<String> imageUrls) {
+    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, String itemCondition, List<String> imageUrls, List<AdvertisementAttributeRequest> attributes) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -32,6 +33,7 @@ public class AdvertisementDetailsResponse {
         this.sellerUsername = sellerUsername;
         this.itemCondition = itemCondition;
         this.imageUrls = imageUrls;
+        this.attributes = attributes;
     }
 
     public Integer getId() {
@@ -78,6 +80,10 @@ public class AdvertisementDetailsResponse {
         return imageUrls;
     }
 
+    public List<AdvertisementAttributeRequest> getAttributes() {
+        return attributes;
+    }
+
     public void setId(Integer id) {
         this.id = id;
     }
@@ -120,5 +126,9 @@ public class AdvertisementDetailsResponse {
 
     public void setImageUrls(List<String> imageUrls) {
         this.imageUrls = imageUrls;
+    }
+
+    public void setAttributes(List<AdvertisementAttributeRequest> attributes) {
+        this.attributes = attributes;
     }
 }

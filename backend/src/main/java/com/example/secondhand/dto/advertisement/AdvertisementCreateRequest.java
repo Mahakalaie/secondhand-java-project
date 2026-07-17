@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.util.List;
+
 public class AdvertisementCreateRequest {
 
     @NotBlank(message = "title can't be empty")
@@ -24,16 +26,19 @@ public class AdvertisementCreateRequest {
 
     private ItemCondition itemCondition;
 
+    private List<AdvertisementAttributeRequest> attributes;
+
     public AdvertisementCreateRequest() {
     }
 
-    public AdvertisementCreateRequest(String title, String description, long price, Integer categoryId, Integer cityId, ItemCondition itemCondition) {
+    public AdvertisementCreateRequest(String title, String description, long price, Integer categoryId, Integer cityId, ItemCondition itemCondition, List<AdvertisementAttributeRequest> attributes) {
         this.title = title;
         this.description = description;
         this.price = price;
         this.categoryId = categoryId;
         this.cityId = cityId;
         this.itemCondition = itemCondition;
+        this.attributes = attributes;
     }
 
     public String getTitle() {
@@ -82,5 +87,13 @@ public class AdvertisementCreateRequest {
 
     public void setItemCondition(ItemCondition itemCondition) {
         this.itemCondition = itemCondition;
+    }
+
+    public List<AdvertisementAttributeRequest> getAttributes() {
+        return attributes;
+    }
+
+    public void setAttributes(List<AdvertisementAttributeRequest> attributes) {
+        this.attributes = attributes;
     }
 }
