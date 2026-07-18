@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -81,6 +83,30 @@ public class ConversationService {
         }
 
         return buildConversationResponse(conversation, buyerId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ConversationResponse> getUserConversations(Integer userId) {
+        Optional<User> foundUser = userRepository.findById(userId);
+
+        if (foundUser.isEmpty()) {
+            throw new NotFoundException("User not found");
+        }
+
+        User user = foundUser.get();
+
+        if(UserRole.ADMIN == user.getUserRole()) {
+            throw new NotAllowedException("Admins can't view conversations");
+        }
+
+        List<Conversation> conversations = conversationRepository.findAllBySellerIdOrBuyerIdOrderByLastMessageAtDesc(userId, userId);
+
+        List<ConversationResponse> responses = new ArrayList<>();
+        for (Conversation conversation : conversations) {
+            responses.add(buildConversationResponse(conversation, userId));
+        }
+
+        return responses;
     }
 
     private ConversationResponse buildConversationResponse(Conversation conversation, Integer currentUserId) {
