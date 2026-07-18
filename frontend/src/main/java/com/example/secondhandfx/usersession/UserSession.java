@@ -7,11 +7,11 @@ public class UserSession {
     private static String role;
     private static String token;
 
-    public static void login(Integer newUserId, String newUsername, String newRole, String newToken) {
-        userId = newUserId;
-        username = newUsername;
-        role = newRole;
-        token = newToken;
+    public static void login(Integer userId, String username, String role, String token) {
+        UserSession.userId = userId;
+        UserSession.username = username;
+        UserSession.role = role;
+        UserSession.token = token;
     }
 
     public static void logout() {
@@ -19,10 +19,6 @@ public class UserSession {
         username = null;
         role = null;
         token = null;
-    }
-
-    public static boolean isLoggedIn() {
-        return userId != null;
     }
 
     public static Integer getUserId() {
@@ -41,7 +37,11 @@ public class UserSession {
         return token;
     }
 
+    public static boolean isLoggedIn() {
+        return token != null;
+    }
+
     public static boolean isAdmin() {
-        return "ADMIN".equals(role);
+        return role != null && role.equals("ADMIN");
     }
 }
