@@ -105,10 +105,6 @@ public class ChatMessageService {
             throw new NotAllowedException("Chat is unavailable because the other account of the conversation is not active");
         }
 
-        if (conversation.getSeller().getId().equals(senderId) && conversation.getBuyer().getId().equals(senderId)) {
-            throw new NotAllowedException("You can't send a message to yourself");
-        }
-
         ChatMessage message = new ChatMessage(conversation, sender, request.getContent().trim());
         message = chatMessageRepository.save(message);
 
