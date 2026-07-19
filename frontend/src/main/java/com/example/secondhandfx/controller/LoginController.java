@@ -67,6 +67,8 @@ public class LoginController {
                     messageLabel.setText("Admin login successful");
                 } else {
                     messageLabel.setText("Login successful");
+                    SceneManager.showHomePage();
+                    return;
                 }
             } else {
                 ErrorResponse errorResponse = gson.fromJson(response.getBody(), ErrorResponse.class);
