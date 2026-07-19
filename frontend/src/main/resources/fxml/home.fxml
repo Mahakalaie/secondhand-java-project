@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox alignment="TOP_CENTER" prefHeight="650.0" prefWidth="900.0" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.secondhandfx.controller.HomeController">
+    <padding>
+        <Insets bottom="25.0" left="35.0" right="35.0" top="25.0" />
+    </padding>
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="nav-bar">
+            <children>
+                <Label styleClass="page-title" text="Secondhand Market" HBox.hgrow="ALWAYS" />
+                <Label fx:id="welcomeLabel" text="Welcome" />
+                <Button mnemonicParsing="false" onAction="#handleLogout" text="Logout" />
+            </children>
+        </HBox>
+        <VBox alignment="CENTER" maxWidth="450.0" prefHeight="180.0" prefWidth="450.0" spacing="14.0" styleClass="form-box">
+            <children>
+                <Label styleClass="subtitle" text="Sell something you no longer need." wrapText="true" />
+                <Button maxWidth="420.0" minWidth="420.0" mnemonicParsing="false" onAction="#handleCreateAdvertisement" prefWidth="420.0" text="Post New Advertisement" />
+            </children>
+        </VBox>
+    </children>
+</VBox>
