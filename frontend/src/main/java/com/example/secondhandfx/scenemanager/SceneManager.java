@@ -1,5 +1,6 @@
 package com.example.secondhandfx.scenemanager;
 
+import com.example.secondhandfx.usersession.UserSession;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -19,6 +20,18 @@ public class SceneManager {
 
     public static void showRegisterPage() {
         loadPage("/fxml/register.fxml", "Register", 800, 650);
+    }
+
+    public static void showHomePage() {
+        loadPage("/fxml/home.fxml", "Secondhand - Home", 900, 650);
+    }
+
+    public static void showCreateAdvertisementPage() {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+        loadPage("/fxml/create_advertisement.fxml", "New Advertisement", 900, 700);
     }
 
     private static void loadPage(String fxmlPath, String title, int width, int height) {
