@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox alignment="TOP_CENTER" prefHeight="700.0" prefWidth="900.0" spacing="14.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.secondhandfx.controller.CreateAdvertisementController">
+    <padding>
+        <Insets bottom="20.0" left="35.0" right="35.0" top="20.0" />
+    </padding>
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="nav-bar">
+            <children>
+                <Label styleClass="page-title" text="New Advertisement" HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#handleBackToHome" text="Back to Home" />
+            </children>
+        </HBox>
+
+        <ScrollPane fitToWidth="true" prefViewportHeight="560.0" style="-fx-background-color: transparent;">
+            <content>
+                <VBox alignment="TOP_CENTER" maxWidth="620.0" prefWidth="620.0" spacing="14.0" styleClass="form-box">
+                    <children>
+                        <Label text="Title" />
+                        <TextField fx:id="titleField" promptText="e.g. Lenovo Laptop" />
+
+                        <Label text="Description" />
+                        <TextArea fx:id="descriptionField" prefRowCount="4" promptText="Describe the item's condition and details" wrapText="true" />
+
+                        <Label text="Price (Toman)" />
+                        <TextField fx:id="priceField" promptText="e.g. 18000000" />
+
+                        <HBox spacing="12.0">
+                            <children>
+                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <Label text="Category" />
+                                        <ComboBox fx:id="categoryComboBox" maxWidth="1.7976931348623157E308" promptText="Select category" />
+                                    </children>
+                                </VBox>
+                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <Label text="City" />
+                                        <ComboBox fx:id="cityComboBox" maxWidth="1.7976931348623157E308" promptText="Select city" />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+
+                        <Label text="Item condition (optional)" />
+                        <ComboBox fx:id="conditionComboBox" maxWidth="1.7976931348623157E308" promptText="Select condition" />
+
+                        <Label styleClass="subtitle" text="Attributes (optional)" />
+                        <VBox fx:id="attributesContainer" spacing="8.0" />
+                        <Button mnemonicParsing="false" onAction="#handleAddAttributeRow" text="+ Add Attribute" />
+
+                        <Label styleClass="subtitle" text="Images (optional, provide direct image URLs)" />
+                        <HBox spacing="8.0">
+                            <children>
+                                <TextField fx:id="imageUrlField" prefWidth="460.0" promptText="https://example.com/image.jpg" HBox.hgrow="ALWAYS" />
+                                <Button mnemonicParsing="false" onAction="#handleAddImage" text="Add Image" />
+                            </children>
+                        </HBox>
+                        <ListView fx:id="imagesListView" prefHeight="90.0" />
+                        <Button mnemonicParsing="false" onAction="#handleRemoveImage" text="Remove Selected Image" />
+
+                        <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleCreateAdvertisement" text="Publish Advertisement" />
+                        <Label fx:id="messageLabel" styleClass="error-label" text="" wrapText="true" />
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </children>
+</VBox>

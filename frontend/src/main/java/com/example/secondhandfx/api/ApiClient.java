@@ -13,7 +13,7 @@ public class ApiClient {
         client = HttpClient.newHttpClient();
     }
 
-    public String get(String path) throws Exception {
+    public ApiResponse get(String path) throws Exception {
         String url = ApiSettings.BASE_URL + path;
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -26,10 +26,27 @@ public class ApiClient {
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        return response.body();
+        return new ApiResponse(response.statusCode(), response.body());
     }
 
-    public String post(String path, String jsonBody) throws Exception {
+    public ApiResponse get(String path, String token) throws Exception {
+        String url = ApiSettings.BASE_URL + path;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = client.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        return new ApiResponse(response.statusCode(), response.body());
+    }
+
+    public ApiResponse post(String path, String jsonBody) throws Exception {
         String url = ApiSettings.BASE_URL + path;
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -43,10 +60,28 @@ public class ApiClient {
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        return response.body();
+        return new ApiResponse(response.statusCode(), response.body());
     }
 
-    public String put(String path, String jsonBody) throws Exception {
+    public ApiResponse post(String path, String jsonBody, String token) throws Exception {
+        String url = ApiSettings.BASE_URL + path;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<String> response = client.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        return new ApiResponse(response.statusCode(), response.body());
+    }
+
+    public ApiResponse put(String path, String jsonBody) throws Exception {
         String url = ApiSettings.BASE_URL + path;
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -60,10 +95,28 @@ public class ApiClient {
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        return response.body();
+        return new ApiResponse(response.statusCode(), response.body());
     }
 
-    public String delete(String path) throws Exception {
+    public ApiResponse put(String path, String jsonBody, String token) throws Exception {
+        String url = ApiSettings.BASE_URL + path;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<String> response = client.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        return new ApiResponse(response.statusCode(), response.body());
+    }
+
+    public ApiResponse delete(String path) throws Exception {
         String url = ApiSettings.BASE_URL + path;
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -76,6 +129,23 @@ public class ApiClient {
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        return response.body();
+        return new ApiResponse(response.statusCode(), response.body());
+    }
+
+    public ApiResponse delete(String path, String token) throws Exception {
+        String url = ApiSettings.BASE_URL + path;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", "Bearer " + token)
+                .DELETE()
+                .build();
+
+        HttpResponse<String> response = client.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        return new ApiResponse(response.statusCode(), response.body());
     }
 }

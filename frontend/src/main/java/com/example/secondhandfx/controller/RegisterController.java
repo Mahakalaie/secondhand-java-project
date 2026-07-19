@@ -1,6 +1,8 @@
 package com.example.secondhandfx.controller;
 
 import com.example.secondhandfx.api.ApiClient;
+import com.example.secondhandfx.api.ApiResponse;
+import com.example.secondhandfx.dto.ErrorResponse;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.google.gson.Gson;
 import javafx.fxml.FXML;
@@ -84,12 +86,22 @@ public class RegisterController {
 
             String jsonBody = gson.toJson(request);
 
-            String responseBody = apiClient.post("/api/auth/register", jsonBody);
+            ApiResponse response = apiClient.post("/api/auth/register", jsonBody);
 
-            if (responseBody.contains("registration completed successfully")) {
-                messageLabel.setText("Registration successful. Go back to login.");
+            if (response.isSuccess()) {
+                String responseBody = response.getBody();
+                if (responseBody != null && responseBody.contains("registration completed successfully")) {
+                    messageLabel.setText("Registration successful. Go back to login.");
+                } else {
+                    messageLabel.setText("Registration response: " + responseBody);
+                }
             } else {
-                messageLabel.setText("Registration response: " + responseBody);
+                ErrorResponse errorResponse = gson.fromJson(response.getBody(), ErrorResponse.class);
+                if (errorResponse != null) {
+                    messageLabel.setText(errorResponse.toDisplayText());
+                } else {
+                    messageLabel.setText("Registration failed");
+                }
             }
 
         } catch (Exception e) {

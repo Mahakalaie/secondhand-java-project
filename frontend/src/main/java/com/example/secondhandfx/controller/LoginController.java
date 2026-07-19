@@ -1,6 +1,8 @@
 package com.example.secondhandfx.controller;
 
 import com.example.secondhandfx.api.ApiClient;
+import com.example.secondhandfx.api.ApiResponse;
+import com.example.secondhandfx.dto.ErrorResponse;
 import com.example.secondhandfx.dto.LoginResponse;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
@@ -44,31 +46,37 @@ public class LoginController {
 
             String jsonBody = gson.toJson(request);
 
-            String responseBody = apiClient.post("/api/auth/login", jsonBody);
+            ApiResponse response = apiClient.post("/api/auth/login", jsonBody);
 
-            LoginResponse response = gson.fromJson(responseBody, LoginResponse.class);
+            if (response.isSuccess()) {
+                LoginResponse loginResponse = gson.fromJson(response.getBody(), LoginResponse.class);
 
-            if (response == null) {
-                messageLabel.setText("Login failed");
-                return;
-            }
+                if (loginResponse == null || loginResponse.getToken() == null) {
+                    messageLabel.setText("Login failed");
+                    return;
+                }
 
-            if (response.getToken() == null) {
-                messageLabel.setText("Login failed");
-                return;
-            }
+                UserSession.login(
+                        loginResponse.getUserId(),
+                        loginResponse.getUsername(),
+                        loginResponse.getRole(),
+                        loginResponse.getToken()
+                );
 
-            UserSession.login(
-                    response.getUserId(),
-                    response.getUsername(),
-                    response.getRole(),
-                    response.getToken()
-            );
-
-            if (UserSession.isAdmin()) {
-                messageLabel.setText("Admin login successful");
+                if (UserSession.isAdmin()) {
+                    messageLabel.setText("Admin login successful");
+                } else {
+                    messageLabel.setText("Login successful");
+                    SceneManager.showHomePage();
+                    return;
+                }
             } else {
-                messageLabel.setText("Login successful");
+                ErrorResponse errorResponse = gson.fromJson(response.getBody(), ErrorResponse.class);
+                if (errorResponse != null) {
+                    messageLabel.setText(errorResponse.toDisplayText());
+                } else {
+                    messageLabel.setText("Login failed");
+                }
             }
 
         } catch (Exception e) {
