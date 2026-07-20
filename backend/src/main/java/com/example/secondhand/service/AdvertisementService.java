@@ -53,6 +53,10 @@ public class AdvertisementService {
 
         Category category = foundCategory.get();
 
+        if (CategoryStatus.ACTIVE != category.getCategoryStatus()) {
+            throw new NotAllowedException("Category is not active");
+        }
+
         Optional<City> foundCity = cityRepository.findById(request.getCityId());
 
         if (foundCity.isEmpty()) {
@@ -94,6 +98,8 @@ public class AdvertisementService {
 
     @Transactional(readOnly = true)
     public AdvertisementDetailsResponse getMyAdvertisementDetails(Integer advertisementId, Integer userId) {
+        getActiveUser(userId);
+
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(advertisementId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -185,6 +191,8 @@ public class AdvertisementService {
 
     @Transactional
     public void update(AdvertisementUpdateRequest request, Integer adId, Integer userId) {
+        getActiveUser(userId);
+
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -245,6 +253,8 @@ public class AdvertisementService {
 
     @Transactional
     public void softDelete(Integer adId, Integer userId) {
+        getActiveUser(userId);
+
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -272,6 +282,8 @@ public class AdvertisementService {
 
     @Transactional
     public void markAsSold(Integer adId, Integer userId) {
+        getActiveUser(userId);
+
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
