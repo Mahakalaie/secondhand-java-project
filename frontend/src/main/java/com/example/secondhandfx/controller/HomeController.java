@@ -305,6 +305,7 @@ public class HomeController {
         }
 
         messageLabel.setText("Selected advertisement id: " + selectedAd.getId());
+        SceneManager.showAdvertisementDetailsPage(selectedAd.getId());
     }
 
     @FXML
