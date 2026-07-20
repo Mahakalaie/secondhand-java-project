@@ -127,7 +127,7 @@ public class ConversationService {
             lastMessageAt = lastMessage.getSentAt();
         }
 
-        long unreadCount = chatMessageRepository.countByConversationIdAndReadFalseAndSenderIdNot(conversation.getId(), currentUserId);
+        long unreadCount = chatMessageRepository.countByConversationIdAndIsReadFalseAndSenderIdNot(conversation.getId(), currentUserId);
 
         return new ConversationResponse(conversation.getId(), advertisement.getId(), advertisement.getTitle(), seller.getId(),
                 seller.getUsername(), buyer.getId(), buyer.getUsername(), counterpart.getId(), counterpart.getUsername(),

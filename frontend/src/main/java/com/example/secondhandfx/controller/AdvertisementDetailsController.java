@@ -6,6 +6,7 @@ import com.example.secondhandfx.dto.AdvertisementAttributeResponse;
 import com.example.secondhandfx.dto.AdvertisementDetailsResponse;
 import com.example.secondhandfx.dto.ErrorResponse;
 import com.example.secondhandfx.dto.SellerRatingSummaryResponse;
+import com.example.secondhandfx.dto.ConversationResponse;
 import com.example.secondhandfx.api.ApiSettings;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
@@ -286,7 +287,79 @@ public class AdvertisementDetailsController {
 
     @FXML
     private void handleStartConversation() {
-        messageLabel.setText("Conversation page is not implemented yet");
+        if (!UserSession.isLoggedIn()) {
+            SceneManager.showLoginPage();
+            return;
+        }
+
+        if (advertisementDetails == null) {
+            messageLabel.setText("Advertisement not loaded");
+            return;
+        }
+
+        if (UserSession.isAdmin()) {
+            messageLabel.setText("Admins can't start conversations");
+            return;
+        }
+
+        if (advertisementDetails.getSellerId() != null
+                && UserSession.getUserId() != null
+                && UserSession.getUserId().equals(advertisementDetails.getSellerId())) {
+            messageLabel.setText("You can't start a conversation for your own advertisement");
+            return;
+        }
+
+        TextInputDialog messageDialog = new TextInputDialog();
+        messageDialog.setTitle("Start Conversation");
+        messageDialog.setHeaderText("Send a message to " + safeText(advertisementDetails.getSellerUsername())
+                + " about \"" + safeText(advertisementDetails.getTitle()) + "\"");
+        messageDialog.setContentText("Message:");
+
+        Optional<String> messageResult = messageDialog.showAndWait();
+        if (messageResult.isEmpty()) {
+            return;
+        }
+
+        String content = messageResult.get().trim();
+        if (content.isEmpty()) {
+            messageLabel.setText("Message can't be empty");
+            return;
+        }
+
+        try {
+            Map<String, Object> conversationPayload = Map.of("advertisementId", advertisementDetails.getId());
+            String body = gson.toJson(conversationPayload);
+            ApiResponse conversationResponse = apiClient.post(
+                    "/api/conversations", body, UserSession.getToken());
+
+            if (!conversationResponse.isSuccess()) {
+                showError(conversationResponse);
+                return;
+            }
+
+            ConversationResponse conversation = gson.fromJson(conversationResponse.getBody(), ConversationResponse.class);
+
+            if (conversation == null || conversation.getId() == null) {
+                messageLabel.setText("Could not start conversation");
+                return;
+            }
+
+            Map<String, Object> messagePayload = Map.of("content", content);
+            ApiResponse chatMessageResponse = apiClient.post(
+                    "/api/conversations/" + conversation.getId() + "/chat-messages",
+                    gson.toJson(messagePayload),
+                    UserSession.getToken());
+
+            if (!chatMessageResponse.isSuccess()) {
+                showError(chatMessageResponse);
+                return;
+            }
+
+            messageLabel.setText("Message sent to " + safeText(conversation.getCounterpartUsername()));
+
+        } catch (Exception e) {
+            messageLabel.setText("Could not start conversation");
+        }
     }
 
     @FXML
