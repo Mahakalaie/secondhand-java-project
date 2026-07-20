@@ -32,6 +32,7 @@ public class AdvertisementDetailsResponse {
         this.status = status;
         this.createdAt = createdAt;
         this.sellerUsername = sellerUsername;
+        this.sellerId = sellerId;
         this.itemCondition = itemCondition;
         this.imageUrls = imageUrls;
         this.attributes = attributes;
