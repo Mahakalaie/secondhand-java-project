@@ -1,7 +1,9 @@
 package com.example.secondhand.exception;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -69,12 +71,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(responseBody, HttpStatus.FORBIDDEN);
     }
 
-    //This Handles missing Authorization header automatically
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<Map<String, Object>> handleMissingHeader(MissingRequestHeaderException ex) {
         Map<String, Object> responseBody = new HashMap<>();
         responseBody.put("message", "Missing header");
         responseBody.put("status", 401);
+
         return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
     }
 
@@ -83,6 +85,25 @@ public class GlobalExceptionHandler {
         Map<String, Object> responseBody = new HashMap<>();
         responseBody.put("message", ex.getMessage());
         responseBody.put("status", 401);
+
         return new ResponseEntity<>(responseBody, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
+    public ResponseEntity<Map<String, Object>> handleDatabaseException(Exception ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", "Database is not available. Please check Docker/PostgreSQL.");
+        responseBody.put("status", 503);
+
+        return new ResponseEntity<>(responseBody, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGeneralException(Exception ex) {
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", "Server error. Please try again later.");
+        responseBody.put("status", 500);
+
+        return new ResponseEntity<>(responseBody, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
