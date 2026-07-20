@@ -9,7 +9,7 @@ public class MainApplication extends Application {
     @Override
     public void start(Stage stage) {
         SceneManager.setStage(stage);
-        SceneManager.showLoginPage();
+        SceneManager.showHomePage();
     }
 
     public static void main(String[] args) {
