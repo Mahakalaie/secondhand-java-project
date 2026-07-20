@@ -12,7 +12,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Intege
 
     Optional<ChatMessage> findTopByConversationIdOrderBySentAtDesc(Integer conversationId);
 
-    long countByConversationIdAndReadFalseAndSenderIdNot(Integer conversationId, Integer senderId);
+    long countByConversationIdAndIsReadFalseAndSenderIdNot(Integer conversationId, Integer senderId);
 
     void deleteAllByConversationId(Integer conversationId);
 }
