@@ -17,14 +17,9 @@ import java.util.Map;
 
 public class LoginController {
 
-    @FXML
-    private TextField usernameField;
-
-    @FXML
-    private PasswordField passwordField;
-
-    @FXML
-    private Label messageLabel;
+    @FXML private TextField usernameField;
+    @FXML private PasswordField passwordField;
+    @FXML private Label messageLabel;
 
     private final ApiClient apiClient = new ApiClient();
     private final Gson gson = new Gson();
@@ -34,8 +29,18 @@ public class LoginController {
         String username = usernameField.getText().trim();
         String password = passwordField.getText();
 
-        if (username.isBlank() || password.isBlank()) {
-            messageLabel.setText("Username and password are required");
+        String errorMessage = "";
+
+        if (username.isBlank()) {
+            errorMessage = errorMessage + "Username is required\n";
+        }
+
+        if (password.isBlank()) {
+            errorMessage = errorMessage + "Password is required\n";
+        }
+
+        if (!errorMessage.isBlank()) {
+            messageLabel.setText(errorMessage.trim());
             return;
         }
 
@@ -56,27 +61,11 @@ public class LoginController {
                     return;
                 }
 
-                UserSession.login(
-                        loginResponse.getUserId(),
-                        loginResponse.getUsername(),
-                        loginResponse.getRole(),
-                        loginResponse.getToken()
-                );
+                UserSession.login(loginResponse.getUserId(), loginResponse.getUsername(), loginResponse.getRole(), loginResponse.getToken());
+                SceneManager.showHomePage();
 
-                if (UserSession.isAdmin()) {
-                    messageLabel.setText("Admin login successful");
-                } else {
-                    messageLabel.setText("Login successful");
-                    SceneManager.showHomePage();
-                    return;
-                }
             } else {
-                ErrorResponse errorResponse = gson.fromJson(response.getBody(), ErrorResponse.class);
-                if (errorResponse != null) {
-                    messageLabel.setText(errorResponse.toDisplayText());
-                } else {
-                    messageLabel.setText("Login failed");
-                }
+                showError(response);
             }
 
         } catch (Exception e) {
@@ -87,5 +76,20 @@ public class LoginController {
     @FXML
     private void handleGoToRegister() {
         SceneManager.showRegisterPage();
+    }
+
+    private void showError(ApiResponse response) {
+        try {
+            ErrorResponse errorResponse = gson.fromJson(response.getBody(), ErrorResponse.class);
+
+            if (errorResponse != null) {
+                messageLabel.setText(errorResponse.toDisplayText());
+            } else {
+                messageLabel.setText("Login failed");
+            }
+
+        } catch (Exception e) {
+            messageLabel.setText("Login failed");
+        }
     }
 }
