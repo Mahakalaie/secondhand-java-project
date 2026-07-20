@@ -60,6 +60,11 @@ public class SceneManager {
         loadPage("/fxml/edit_advertisement.fxml", "Edit Advertisement", 950, 720);
     }
 
+    public static void showAdvertisementDetailsPage(Integer advertisementId) {
+        selectedAdvertisementId = advertisementId;
+        loadPage("/fxml/advertisement_details.fxml", "Advertisement Details", 1100, 760);
+    }
+
     public static void showAdminPanelPage() {
         if (!UserSession.isAdmin()) {
             showHomePage();

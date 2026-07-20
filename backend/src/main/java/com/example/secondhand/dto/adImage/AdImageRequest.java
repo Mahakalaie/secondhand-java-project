@@ -7,7 +7,6 @@ import org.hibernate.validator.constraints.URL;
 public class AdImageRequest {
 
     @NotBlank(message = "Image url can't be empty")
-    @URL(message = "URL format must be valid")
     private String url;
 
     @NotNull(message = "No ad found to add image to")
