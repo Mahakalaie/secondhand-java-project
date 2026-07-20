@@ -9,9 +9,14 @@ import javafx.stage.Stage;
 public class SceneManager {
 
     private static Stage mainStage;
+    private static Integer selectedAdvertisementId;
 
     public static void setStage(Stage stage) {
         mainStage = stage;
+    }
+
+    public static Integer getSelectedAdvertisementId() {
+        return selectedAdvertisementId;
     }
 
     public static void showLoginPage() {
@@ -23,7 +28,7 @@ public class SceneManager {
     }
 
     public static void showHomePage() {
-        loadPage("/fxml/home.fxml", "Secondhand - Home", 900, 650);
+        loadPage("/fxml/home.fxml", "Secondhand - Home", 1000, 720);
     }
 
     public static void showCreateAdvertisementPage() {
@@ -31,7 +36,37 @@ public class SceneManager {
             showLoginPage();
             return;
         }
+
         loadPage("/fxml/create_advertisement.fxml", "New Advertisement", 900, 700);
+    }
+
+    public static void showMyAdvertisementsPage() {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        loadPage("/fxml/my_advertisements.fxml", "My Advertisements", 950, 700);
+    }
+
+    public static void showEditAdvertisementPage(Integer advertisementId) {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        selectedAdvertisementId = advertisementId;
+
+        loadPage("/fxml/edit_advertisement.fxml", "Edit Advertisement", 950, 720);
+    }
+
+    public static void showAdminPanelPage() {
+        if (!UserSession.isAdmin()) {
+            showHomePage();
+            return;
+        }
+
+        loadPage("/fxml/admin_panel.fxml", "Admin Panel", 1000, 760);
     }
 
     private static void loadPage(String fxmlPath, String title, int width, int height) {
