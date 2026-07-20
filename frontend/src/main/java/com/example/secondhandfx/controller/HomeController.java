@@ -9,6 +9,7 @@ import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
 import com.google.gson.Gson;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -20,6 +21,8 @@ import java.nio.charset.StandardCharsets;
 public class HomeController {
 
     @FXML private Label welcomeLabel;
+    @FXML private Button loginButton;
+    @FXML private Button logoutButton;
     @FXML private TextField keywordField;
     @FXML private ComboBox<CategoryResponse> categoryComboBox;
     @FXML private ComboBox<CityResponse> cityComboBox;
@@ -36,6 +39,7 @@ public class HomeController {
     @FXML
     private void initialize() {
         showWelcomeText();
+        updateLoginButtons();
         fillConditionBox();
         fillSortBox();
         loadCategories();
@@ -47,7 +51,17 @@ public class HomeController {
         if (UserSession.isLoggedIn()) {
             welcomeLabel.setText("Welcome, " + UserSession.getUsername());
         } else {
-            welcomeLabel.setText("Welcome");
+            welcomeLabel.setText("");
+        }
+    }
+
+    private void updateLoginButtons() {
+        if (UserSession.isLoggedIn()) {
+            loginButton.setVisible(false);
+            logoutButton.setVisible(true);
+        } else {
+            loginButton.setVisible(true);
+            logoutButton.setVisible(false);
         }
     }
 
@@ -310,21 +324,41 @@ public class HomeController {
 
     @FXML
     private void handleCreateAd() {
+        if (!UserSession.isLoggedIn()) {
+            messageLabel.setText("Please login first to post an advertisement");
+            return;
+        }
+
         SceneManager.showCreateAdvertisementPage();
     }
 
     @FXML
     private void handleMyAds() {
+        if (!UserSession.isLoggedIn()) {
+            messageLabel.setText("Please login first to view your advertisements");
+            return;
+        }
+
         SceneManager.showMyAdvertisementsPage();
     }
 
     @FXML
     private void handleFavorites() {
+        if (!UserSession.isLoggedIn()) {
+            messageLabel.setText("Please login first to use favorites");
+            return;
+        }
+
         messageLabel.setText("Favorites page is teammate part.");
     }
 
     @FXML
     private void handleAdminPanel() {
+        if (!UserSession.isLoggedIn()) {
+            messageLabel.setText("Please login first to open admin panel");
+            return;
+        }
+
         if (!UserSession.isAdmin()) {
             messageLabel.setText("Only admin can open admin panel");
             return;
@@ -334,8 +368,16 @@ public class HomeController {
     }
 
     @FXML
+    private void handleLoginPage() {
+        SceneManager.showLoginPage();
+    }
+
+    @FXML
     private void handleLogout() {
         UserSession.logout();
-        SceneManager.showLoginPage();
+        showWelcomeText();
+        updateLoginButtons();
+        loadAdvertisements();
+        messageLabel.setText("Logged out successfully");
     }
 }
