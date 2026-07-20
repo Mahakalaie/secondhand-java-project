@@ -1,5 +1,7 @@
 package com.example.secondhandfx.dto;
 
+import java.util.List;
+
 public class AdvertisementDetailsResponse {
 
     private Integer id;
@@ -55,7 +57,9 @@ public class AdvertisementDetailsResponse {
         return sellerUsername;
     }
 
-    public Integer getSellerId() { return sellerId; }
+    public Integer getSellerId() {
+        return sellerId;
+    }
 
     public String getItemCondition() {
         return itemCondition;
