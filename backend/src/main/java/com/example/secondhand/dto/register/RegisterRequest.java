@@ -23,6 +23,7 @@ public class RegisterRequest {
     @Pattern(regexp = "^09\\d{9}$", message = "phone number must be exactly 11 digits and start with 09")
     private String phoneNumber;
 
+    @NotBlank(message = "email can't be empty")
     @Email(message = "email format must be valid")
     @Size(max = 320, message = "email must be at most 320 characters")
     private String email;
@@ -30,9 +31,9 @@ public class RegisterRequest {
     public RegisterRequest() {
     }
 
-    public RegisterRequest(String fullName, String userName, String password, String phoneNumber, String email) {
+    public RegisterRequest(String fullName, String username, String password, String phoneNumber, String email) {
         this.fullName = fullName;
-        this.username = userName;
+        this.username = username;
         this.password = password;
         this.phoneNumber = phoneNumber;
         this.email = email;
@@ -42,39 +43,19 @@ public class RegisterRequest {
         return fullName;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
     public String getUsername() {
         return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
     }
 
     public String getPassword() {
         return password;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 }
