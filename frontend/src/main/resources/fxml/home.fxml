@@ -21,8 +21,9 @@
             <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="930.0" spacing="12.0" styleClass="nav-bar">
                <children>
                   <Label styleClass="page-title" text="Secondhand Market" />
-                  <Label fx:id="welcomeLabel" text="Welcome" />
-                  <Button mnemonicParsing="false" onAction="#handleLogout" prefWidth="100.0" text="Logout" />
+                  <Label fx:id="welcomeLabel" text="" />
+                  <Button fx:id="loginButton" mnemonicParsing="false" onAction="#handleLoginPage" prefWidth="100.0" text="Login" />
+                  <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#handleLogout" prefWidth="100.0" text="Logout" />
                </children>
             </HBox>
 
