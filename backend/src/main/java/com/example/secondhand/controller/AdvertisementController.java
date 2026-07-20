@@ -28,20 +28,8 @@ public class AdvertisementController {
 
     @PostMapping
     public ResponseEntity<AdvertisementCreatedResponse> createAdvertisement(@Valid @RequestBody AdvertisementCreateRequest request, @RequestHeader("Authorization") String authHeader) {
+        Integer userId = getUserIdFromHeader(authHeader);
 
-        String cleanHeader = authHeader.trim();
-
-        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
-            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
-        }
-
-        String token = cleanHeader.substring("bearer ".length()).trim();
-
-        if (!jwtService.isTokenValid(token)) {
-            throw new BadTokenException("Token is expired or invalid!");
-        }
-
-        Integer userId = jwtService.getUserId(token);
         AdvertisementCreatedResponse response = advertisementService.create(request, userId);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
@@ -52,9 +40,23 @@ public class AdvertisementController {
         return advertisementService.getActiveAdvertisements();
     }
 
+    @GetMapping("/my")
+    public List<AdvertisementListResponse> getMyAdvertisements(@RequestHeader("Authorization") String authHeader) {
+        Integer userId = getUserIdFromHeader(authHeader);
+
+        return advertisementService.getMyAdvertisements(userId);
+    }
+
     @GetMapping("/search")
     public List<AdvertisementListResponse> searchAdvertisements(@RequestParam(required = false) String keyword, @RequestParam(required = false) Integer categoryId, @RequestParam(required = false) Integer cityId, @RequestParam(required = false) Long minPrice, @RequestParam(required = false) Long maxPrice, @RequestParam(required = false) ItemCondition itemCondition, @RequestParam(required = false) String sort) {
         return advertisementService.searchAdvertisements(keyword, categoryId, cityId, minPrice, maxPrice, itemCondition, sort);
+    }
+
+    @GetMapping("/{id}/edit")
+    public AdvertisementDetailsResponse getAdvertisementForEdit(@PathVariable Integer id, @RequestHeader("Authorization") String authHeader) {
+        Integer userId = getUserIdFromHeader(authHeader);
+
+        return advertisementService.getMyAdvertisementDetails(id, userId);
     }
 
     @GetMapping("/{id}")
@@ -64,20 +66,7 @@ public class AdvertisementController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, Object>> updateAdvertisement(@PathVariable Integer id, @Valid @RequestBody AdvertisementUpdateRequest request, @RequestHeader("Authorization") String authHeader) {
-
-        String cleanHeader = authHeader.trim();
-
-        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
-            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
-        }
-
-        String token = cleanHeader.substring("bearer ".length()).trim();
-
-        if (!jwtService.isTokenValid(token)) {
-            throw new BadTokenException("Token is expired or invalid!");
-        }
-
-        Integer userId = jwtService.getUserId(token);
+        Integer userId = getUserIdFromHeader(authHeader);
 
         advertisementService.update(request, id, userId);
 
@@ -90,20 +79,7 @@ public class AdvertisementController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> deleteAdvertisement(@PathVariable Integer id, @RequestHeader("Authorization") String authHeader) {
-
-        String cleanHeader = authHeader.trim();
-
-        if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
-            throw new BadTokenException("Wrong Authorization header. It must start with Bearer");
-        }
-
-        String token = cleanHeader.substring("bearer ".length()).trim();
-
-        if (!jwtService.isTokenValid(token)) {
-            throw new BadTokenException("Token is expired or invalid!");
-        }
-
-        Integer userId = jwtService.getUserId(token);
+        Integer userId = getUserIdFromHeader(authHeader);
 
         advertisementService.softDelete(id, userId);
 
@@ -116,7 +92,18 @@ public class AdvertisementController {
 
     @PutMapping("/{id}/sold")
     public ResponseEntity<Map<String, Object>> markAdvertisementAsSold(@PathVariable Integer id, @RequestHeader("Authorization") String authHeader) {
+        Integer userId = getUserIdFromHeader(authHeader);
 
+        advertisementService.markAsSold(id, userId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Advertisement status updated to SOLD successfully");
+        response.put("status", 200);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    private Integer getUserIdFromHeader(String authHeader) {
         String cleanHeader = authHeader.trim();
 
         if (!cleanHeader.toLowerCase().startsWith("bearer ")) {
@@ -129,14 +116,6 @@ public class AdvertisementController {
             throw new BadTokenException("Token is expired or invalid!");
         }
 
-        Integer userId = jwtService.getUserId(token);
-
-        advertisementService.markAsSold(id, userId);
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "Advertisement status updated to SOLD successfully");
-        response.put("status", 200);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return jwtService.getUserId(token);
     }
 }

@@ -39,17 +39,7 @@ public class AdvertisementService {
 
     @Transactional
     public AdvertisementCreatedResponse create(AdvertisementCreateRequest request, Integer userId) {
-        Optional<User> foundUser = userRepository.findById(userId);
-
-        if (foundUser.isEmpty()) {
-            throw new NotFoundException("User not found");
-        }
-
-        User user = foundUser.get();
-
-        if (UserStatus.ACTIVE != user.getUserStatus()) {
-            throw new NotAllowedException("Can't create advertisement because account is not active");
-        }
+        User user = getActiveUser(userId);
 
         if (UserRole.ADMIN == user.getUserRole()) {
             throw new NotAllowedException("Admins can't create advertisements");
@@ -88,46 +78,39 @@ public class AdvertisementService {
 
     @Transactional(readOnly = true)
     public List<AdvertisementListResponse> getActiveAdvertisements() {
-
         List<Advertisement> advertisements = advertisementRepository.findAllByAdStatusOrderByCreatedAtDesc(AdStatus.ACTIVE);
 
-        List<AdvertisementListResponse> responses = new ArrayList<>();
+        return makeAdvertisementListResponses(advertisements);
+    }
 
-        for (Advertisement advertisement : advertisements) {
+    @Transactional(readOnly = true)
+    public List<AdvertisementListResponse> getMyAdvertisements(Integer userId) {
+        getActiveUser(userId);
 
-            Integer id = advertisement.getId();
-            String title = advertisement.getTitle();
-            long price = advertisement.getPrice();
-            String categoryName = advertisement.getCategory().getName();
-            String cityName = advertisement.getCity().getName();
-            String status = advertisement.getAdStatus().name();
-            LocalDateTime createdAt = advertisement.getCreatedAt();
+        List<Advertisement> advertisements = advertisementRepository.findAllByOwnerId(userId);
 
-            String itemCondition = "USED";
+        return makeAdvertisementListResponses(advertisements);
+    }
 
-            if (advertisement.getItemCondition() != null) {
-                itemCondition = advertisement.getItemCondition().name();
-            }
+    @Transactional(readOnly = true)
+    public AdvertisementDetailsResponse getMyAdvertisementDetails(Integer advertisementId, Integer userId) {
+        Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(advertisementId);
 
-            List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
-
-            String firstImageUrl = null;
-
-            if (!images.isEmpty()) {
-                firstImageUrl = images.get(0).getUrl();
-            }
-
-            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl, itemCondition);
-
-            responses.add(response);
+        if (foundAdvertisement.isEmpty()) {
+            throw new NotFoundException("Advertisement not found");
         }
 
-        return responses;
+        Advertisement advertisement = foundAdvertisement.get();
+
+        if (!advertisement.getOwner().getId().equals(userId)) {
+            throw new NotAllowedException("You can't view this advertisement because you don't own it");
+        }
+
+        return makeAdvertisementDetailsResponse(advertisement);
     }
 
     @Transactional(readOnly = true)
     public List<AdvertisementListResponse> searchAdvertisements(String keyword, Integer categoryId, Integer cityId, Long minPrice, Long maxPrice, ItemCondition itemCondition, String sort) {
-
         List<Advertisement> advertisements;
 
         if (sort != null && sort.equals("price_asc")) {
@@ -141,7 +124,6 @@ public class AdvertisementService {
         List<AdvertisementListResponse> responses = new ArrayList<>();
 
         for (Advertisement advertisement : advertisements) {
-
             if (keyword != null && !keyword.isBlank()) {
                 String keywordLower = keyword.toLowerCase();
                 String titleLower = advertisement.getTitle().toLowerCase();
@@ -178,27 +160,7 @@ public class AdvertisementService {
                 continue;
             }
 
-            Integer id = advertisement.getId();
-            String title = advertisement.getTitle();
-            long price = advertisement.getPrice();
-            String categoryName = advertisement.getCategory().getName();
-            String cityName = advertisement.getCity().getName();
-            String status = advertisement.getAdStatus().name();
-            LocalDateTime createdAt = advertisement.getCreatedAt();
-
-            String condition = currentItemCondition.name();
-
-            List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
-
-            String firstImageUrl = null;
-
-            if (!images.isEmpty()) {
-                firstImageUrl = images.get(0).getUrl();
-            }
-
-            AdvertisementListResponse response = new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl, condition);
-
-            responses.add(response);
+            responses.add(makeAdvertisementListResponse(advertisement));
         }
 
         return responses;
@@ -206,7 +168,6 @@ public class AdvertisementService {
 
     @Transactional(readOnly = true)
     public AdvertisementDetailsResponse getAdvertisementDetails(Integer advertisementId) {
-
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(advertisementId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -219,47 +180,11 @@ public class AdvertisementService {
             throw new NotFoundException("Advertisement not found");
         }
 
-        Integer id = advertisement.getId();
-        String title = advertisement.getTitle();
-        String description = advertisement.getDescription();
-        long price = advertisement.getPrice();
-        String categoryName = advertisement.getCategory().getName();
-        String cityName = advertisement.getCity().getName();
-        String status = advertisement.getAdStatus().name();
-        LocalDateTime createdAt = advertisement.getCreatedAt();
-        String sellerUsername = advertisement.getOwner().getUsername();
-
-        String itemCondition = "USED";
-
-        if (advertisement.getItemCondition() != null) {
-            itemCondition = advertisement.getItemCondition().name();
-        }
-
-        List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
-
-        List<String> imageUrls = new ArrayList<>();
-
-        for (AdImage image : images) {
-            imageUrls.add(image.getUrl());
-        }
-
-        List<AdvertisementAttribute> attributes = advertisementAttributeRepository.findAllByAdvertisementId(id);
-
-        List<AdvertisementAttributeRequest> attributeResponses = new ArrayList<>();
-
-        for (AdvertisementAttribute attribute : attributes) {
-            AdvertisementAttributeRequest attributeResponse = new AdvertisementAttributeRequest(attribute.getAttributeName(), attribute.getAttributeValue());
-            attributeResponses.add(attributeResponse);
-        }
-
-        AdvertisementDetailsResponse response = new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls, attributeResponses);
-
-        return response;
+        return makeAdvertisementDetailsResponse(advertisement);
     }
 
     @Transactional
     public void update(AdvertisementUpdateRequest request, Integer adId, Integer userId) {
-
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -305,9 +230,7 @@ public class AdvertisementService {
                 throw new NotFoundException("City not found");
             }
 
-            City city = foundCity.get();
-
-            advertisement.setCity(city);
+            advertisement.setCity(foundCity.get());
         }
 
         if (request.getItemCondition() != null) {
@@ -322,7 +245,6 @@ public class AdvertisementService {
 
     @Transactional
     public void softDelete(Integer adId, Integer userId) {
-
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -350,7 +272,6 @@ public class AdvertisementService {
 
     @Transactional
     public void markAsSold(Integer adId, Integer userId) {
-
         Optional<Advertisement> foundAdvertisement = advertisementRepository.findById(adId);
 
         if (foundAdvertisement.isEmpty()) {
@@ -384,14 +305,102 @@ public class AdvertisementService {
         advertisement.setAdStatus(AdStatus.SOLD);
     }
 
-    private void saveAttributes(Advertisement advertisement, List<AdvertisementAttributeRequest> attributes) {
+    private User getActiveUser(Integer userId) {
+        Optional<User> foundUser = userRepository.findById(userId);
 
+        if (foundUser.isEmpty()) {
+            throw new NotFoundException("User not found");
+        }
+
+        User user = foundUser.get();
+
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
+            throw new NotAllowedException("Account is not active");
+        }
+
+        return user;
+    }
+
+    private List<AdvertisementListResponse> makeAdvertisementListResponses(List<Advertisement> advertisements) {
+        List<AdvertisementListResponse> responses = new ArrayList<>();
+
+        for (Advertisement advertisement : advertisements) {
+            responses.add(makeAdvertisementListResponse(advertisement));
+        }
+
+        return responses;
+    }
+
+    private AdvertisementListResponse makeAdvertisementListResponse(Advertisement advertisement) {
+        Integer id = advertisement.getId();
+        String title = advertisement.getTitle();
+        long price = advertisement.getPrice();
+        String categoryName = advertisement.getCategory().getName();
+        String cityName = advertisement.getCity().getName();
+        String status = advertisement.getAdStatus().name();
+        LocalDateTime createdAt = advertisement.getCreatedAt();
+
+        String itemCondition = "USED";
+
+        if (advertisement.getItemCondition() != null) {
+            itemCondition = advertisement.getItemCondition().name();
+        }
+
+        List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
+
+        String firstImageUrl = null;
+
+        if (!images.isEmpty()) {
+            firstImageUrl = images.get(0).getUrl();
+        }
+
+        return new AdvertisementListResponse(id, title, price, categoryName, cityName, status, createdAt, firstImageUrl, itemCondition);
+    }
+
+    private AdvertisementDetailsResponse makeAdvertisementDetailsResponse(Advertisement advertisement) {
+        Integer id = advertisement.getId();
+        String title = advertisement.getTitle();
+        String description = advertisement.getDescription();
+        long price = advertisement.getPrice();
+        String categoryName = advertisement.getCategory().getName();
+        String cityName = advertisement.getCity().getName();
+        String status = advertisement.getAdStatus().name();
+        LocalDateTime createdAt = advertisement.getCreatedAt();
+        String sellerUsername = advertisement.getOwner().getUsername();
+
+        String itemCondition = "USED";
+
+        if (advertisement.getItemCondition() != null) {
+            itemCondition = advertisement.getItemCondition().name();
+        }
+
+        List<AdImage> images = adImageRepository.findAllByAdvertisementId(id);
+
+        List<String> imageUrls = new ArrayList<>();
+
+        for (AdImage image : images) {
+            imageUrls.add(image.getUrl());
+        }
+
+        List<AdvertisementAttribute> attributes = advertisementAttributeRepository.findAllByAdvertisementId(id);
+
+        List<AdvertisementAttributeRequest> attributeResponses = new ArrayList<>();
+
+        for (AdvertisementAttribute attribute : attributes) {
+            AdvertisementAttributeRequest attributeResponse = new AdvertisementAttributeRequest(attribute.getAttributeName(), attribute.getAttributeValue());
+
+            attributeResponses.add(attributeResponse);
+        }
+
+        return new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls, attributeResponses);
+    }
+
+    private void saveAttributes(Advertisement advertisement, List<AdvertisementAttributeRequest> attributes) {
         if (attributes == null) {
             return;
         }
 
         for (AdvertisementAttributeRequest attributeRequest : attributes) {
-
             if (attributeRequest == null) {
                 continue;
             }
