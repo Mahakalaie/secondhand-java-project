@@ -367,6 +367,7 @@ public class AdvertisementService {
         String status = advertisement.getAdStatus().name();
         LocalDateTime createdAt = advertisement.getCreatedAt();
         String sellerUsername = advertisement.getOwner().getUsername();
+        Integer sellerId = advertisement.getOwner().getId();
 
         String itemCondition = "USED";
 
@@ -392,7 +393,7 @@ public class AdvertisementService {
             attributeResponses.add(attributeResponse);
         }
 
-        return new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, itemCondition, imageUrls, attributeResponses);
+        return new AdvertisementDetailsResponse(id, title, description, price, categoryName, cityName, status, createdAt, sellerUsername, sellerId, itemCondition, imageUrls, attributeResponses);
     }
 
     private void saveAttributes(Advertisement advertisement, List<AdvertisementAttributeRequest> attributes) {

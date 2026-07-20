@@ -14,6 +14,7 @@ public class AdvertisementDetailsResponse {
     private String status;
     private LocalDateTime createdAt;
     private String sellerUsername;
+    private Integer sellerId;
     private String itemCondition;
     private List<String> imageUrls;
     private List<AdvertisementAttributeRequest> attributes;
@@ -21,7 +22,7 @@ public class AdvertisementDetailsResponse {
     public AdvertisementDetailsResponse() {
     }
 
-    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, String itemCondition, List<String> imageUrls, List<AdvertisementAttributeRequest> attributes) {
+    public AdvertisementDetailsResponse(Integer id, String title, String description, long price, String categoryName, String cityName, String status, LocalDateTime createdAt, String sellerUsername, Integer sellerId, String itemCondition, List<String> imageUrls, List<AdvertisementAttributeRequest> attributes) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -72,6 +73,8 @@ public class AdvertisementDetailsResponse {
         return sellerUsername;
     }
 
+    public Integer getSellerId() { return sellerId; }
+
     public String getItemCondition() {
         return itemCondition;
     }
@@ -119,6 +122,8 @@ public class AdvertisementDetailsResponse {
     public void setSellerUsername(String sellerUsername) {
         this.sellerUsername = sellerUsername;
     }
+
+    public void setSellerId(Integer sellerId) { this.sellerId = sellerId; }
 
     public void setItemCondition(String itemCondition) {
         this.itemCondition = itemCondition;
