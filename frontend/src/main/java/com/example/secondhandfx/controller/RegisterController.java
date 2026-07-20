@@ -9,7 +9,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -33,37 +32,55 @@ public class RegisterController {
         String phoneNumber = phoneNumberField.getText().trim();
         String email = emailField.getText().trim();
 
-        if (fullName.isBlank() || username.isBlank() || password.isBlank() || phoneNumber.isBlank() || email.isBlank()) {
-            messageLabel.setText("Full name, username, password, phone number and email are required");
-            return;
+        String errorMessage = "";
+
+        if (fullName.isBlank()) {
+            errorMessage = errorMessage + "Full name is required\n";
+        } else if (fullName.length() < 2) {
+            errorMessage = errorMessage + "Full name must be at least 2 characters\n";
         }
 
-        if (password.length() < 8) {
-            messageLabel.setText("Password must be at least 8 characters");
-            return;
+        if (username.isBlank()) {
+            errorMessage = errorMessage + "Username is required\n";
+        } else if (username.length() < 2) {
+            errorMessage = errorMessage + "Username must be at least 2 characters\n";
         }
 
-        if (phoneNumber.length() != 11) {
-            messageLabel.setText("Phone number must have 11 digits");
-            return;
+        if (password.isBlank()) {
+            errorMessage = errorMessage + "Password is required\n";
+        } else if (password.length() < 8) {
+            errorMessage = errorMessage + "Password must be at least 8 characters\n";
         }
 
-        if (!phoneNumber.startsWith("09")) {
-            messageLabel.setText("Phone number must start with 09");
-            return;
-        }
+        if (phoneNumber.isBlank()) {
+            errorMessage = errorMessage + "Phone number is required\n";
+        } else {
+            if (phoneNumber.length() != 11) {
+                errorMessage = errorMessage + "Phone number must have 11 digits\n";
+            }
 
-        for (int i = 0; i < phoneNumber.length(); i++) {
-            char ch = phoneNumber.charAt(i);
+            if (!phoneNumber.startsWith("09")) {
+                errorMessage = errorMessage + "Phone number must start with 09\n";
+            }
 
-            if (!Character.isDigit(ch)) {
-                messageLabel.setText("Phone number must contain only digits");
-                return;
+            for (int i = 0; i < phoneNumber.length(); i++) {
+                char ch = phoneNumber.charAt(i);
+
+                if (!Character.isDigit(ch)) {
+                    errorMessage = errorMessage + "Phone number must contain only digits\n";
+                    break;
+                }
             }
         }
 
-        if (!email.contains("@") || !email.contains(".")) {
-            messageLabel.setText("Email format is not valid");
+        if (email.isBlank()) {
+            errorMessage = errorMessage + "Email is required\n";
+        } else if (!email.contains("@") || !email.contains(".")) {
+            errorMessage = errorMessage + "Email format is not valid\n";
+        }
+
+        if (!errorMessage.isBlank()) {
+            messageLabel.setText(errorMessage.trim());
             return;
         }
 
