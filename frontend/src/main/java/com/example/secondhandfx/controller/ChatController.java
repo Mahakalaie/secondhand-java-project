@@ -8,6 +8,7 @@ import com.example.secondhandfx.dto.ErrorResponse;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
 import com.google.gson.Gson;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -15,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -50,6 +52,7 @@ public class ChatController {
         }
 
         messagesListView.setCellFactory(listView -> new ChatMessageCell());
+        messagesListView.setFocusTraversable(false);
 
         loadConversationHeader();
         loadMessages();
@@ -210,6 +213,10 @@ public class ChatController {
     }
 
     private class ChatMessageCell extends ListCell<ChatMessageResponse> {
+
+        private ChatMessageCell() {
+            addEventFilter(MouseEvent.MOUSE_PRESSED, Event::consume);
+        }
 
         @Override
         protected void updateItem(ChatMessageResponse message, boolean empty) {
