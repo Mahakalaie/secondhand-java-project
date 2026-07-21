@@ -2,14 +2,17 @@ package com.example.secondhand.dto.adImage;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import org.hibernate.validator.constraints.URL;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class AdImageRequest {
 
     @NotBlank(message = "Image url can't be empty")
+    @Size(max = 2048, message = "Image url must be at most 2048 characters")
     private String url;
 
     @NotNull(message = "No ad found to add image to")
+    @Positive(message = "Advertisement id must be positive")
     private Integer advertisementId;
 
     public AdImageRequest() {
@@ -24,15 +27,7 @@ public class AdImageRequest {
         return url;
     }
 
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
     public Integer getAdvertisementId() {
         return advertisementId;
-    }
-
-    public void setAdvertisementId(Integer advertisementId) {
-        this.advertisementId = advertisementId;
     }
 }

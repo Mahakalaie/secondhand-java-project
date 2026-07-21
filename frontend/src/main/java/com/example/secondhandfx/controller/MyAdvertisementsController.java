@@ -15,9 +15,7 @@ import javafx.scene.control.ListView;
 public class MyAdvertisementsController {
 
     @FXML private ComboBox<String> statusComboBox;
-
     @FXML private ListView<AdvertisementListResponse> myAdvertisementsListView;
-
     @FXML private Label messageLabel;
 
     private final ApiClient apiClient = new ApiClient();
@@ -167,7 +165,7 @@ public class MyAdvertisementsController {
             return;
         }
 
-        messageLabel.setText("Selected advertisement id: " + selectedAd.getId());
+        SceneManager.showMyAdvertisementDetailsPage(selectedAd.getId());
     }
 
     @FXML

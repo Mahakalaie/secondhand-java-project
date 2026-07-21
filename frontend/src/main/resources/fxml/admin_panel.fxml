@@ -5,83 +5,127 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-
-<VBox xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.secondhandfx.controller.AdminPanelController">
-   <children>
-      <VBox prefHeight="760.0" prefWidth="1000.0" spacing="12.0">
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.secondhandfx.controller.AdminPanelController">
+   <content>
+      <VBox prefWidth="980.0" spacing="12.0">
          <padding>
             <Insets bottom="25.0" left="35.0" right="35.0" top="20.0" />
          </padding>
          <children>
-
-            <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="930.0" spacing="12.0" styleClass="nav-bar">
+            <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="910.0" spacing="12.0" styleClass="nav-bar">
                <children>
                   <Label styleClass="page-title" text="Admin Panel" />
                   <Button mnemonicParsing="false" onAction="#handleBack" prefWidth="100.0" text="Back" />
                </children>
             </HBox>
 
-            <VBox maxWidth="930.0" prefHeight="145.0" prefWidth="930.0" spacing="10.0" styleClass="form-box">
+            <VBox maxWidth="910.0" prefWidth="910.0" spacing="10.0" styleClass="form-box">
                <padding>
                   <Insets bottom="12.0" left="15.0" right="15.0" top="12.0" />
                </padding>
                <children>
-                  <HBox alignment="CENTER_LEFT" prefHeight="40.0" prefWidth="900.0" spacing="10.0">
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
                         <Label text="Section" />
-                        <ComboBox fx:id="sectionComboBox" prefWidth="220.0" promptText="Section" />
+                        <ComboBox fx:id="sectionComboBox" prefWidth="240.0" promptText="Section" />
                         <Button mnemonicParsing="false" onAction="#handleLoad" prefWidth="120.0" text="Load" />
                      </children>
                   </HBox>
 
-                  <HBox alignment="CENTER_LEFT" prefHeight="40.0" prefWidth="900.0" spacing="10.0">
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
                         <Label text="Review Note" />
-                        <TextField fx:id="noteField" prefWidth="350.0" promptText="Optional note for approve or reject" />
+                        <TextField fx:id="noteField" prefWidth="430.0" promptText="Optional note for approve, reject or delete" />
                      </children>
                   </HBox>
 
-                  <HBox alignment="CENTER_LEFT" prefHeight="40.0" prefWidth="900.0" spacing="10.0">
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
                         <Label text="Category Name" />
-                        <TextField fx:id="categoryNameField" prefWidth="350.0" promptText="For add or edit category" />
+                        <TextField fx:id="categoryNameField" prefWidth="430.0" promptText="For add or edit category" />
                      </children>
                   </HBox>
                </children>
             </VBox>
 
-            <ListView fx:id="adminListView" maxWidth="930.0" prefHeight="330.0" prefWidth="930.0" />
+            <ListView fx:id="adminListView" maxWidth="910.0" prefHeight="250.0" prefWidth="910.0" />
 
-            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="930.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#handleApproveAd" prefWidth="130.0" text="Approve Ad" />
-                  <Button mnemonicParsing="false" onAction="#handleRejectAd" prefWidth="130.0" text="Reject Ad" />
-                  <Button mnemonicParsing="false" onAction="#handleDeleteAd" prefWidth="130.0" text="Delete Ad" />
+                  <Button mnemonicParsing="false" onAction="#handleViewAdDetails" prefWidth="140.0" text="View Ad Details" />
+                  <Button mnemonicParsing="false" onAction="#handleApproveAd" prefWidth="120.0" text="Approve Ad" />
+                  <Button mnemonicParsing="false" onAction="#handleRejectAd" prefWidth="120.0" text="Reject Ad" />
+                  <Button mnemonicParsing="false" onAction="#handleDeleteAd" prefWidth="120.0" text="Delete Ad" />
                </children>
             </HBox>
 
-            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="930.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#handleBlockUser" prefWidth="130.0" text="Block User" />
                   <Button mnemonicParsing="false" onAction="#handleActivateUser" prefWidth="130.0" text="Activate User" />
                </children>
             </HBox>
 
-            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="930.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#handleAddCategory" prefWidth="130.0" text="Add Category" />
                   <Button mnemonicParsing="false" onAction="#handleEditCategory" prefWidth="130.0" text="Edit Category" />
-                  <Button mnemonicParsing="false" onAction="#handleDeleteCategory" prefWidth="130.0" text="Delete Category" />
+                  <Button mnemonicParsing="false" onAction="#handleDeleteCategory" prefWidth="150.0" text="Inactivate Category" />
+                  <Button mnemonicParsing="false" onAction="#handleActivateCategory" prefWidth="150.0" text="Activate Category" />
                </children>
             </HBox>
 
-            <Label fx:id="messageLabel" styleClass="error-label" text="" wrapText="true" />
+            <VBox fx:id="advertisementDetailsBox" maxWidth="910.0" prefWidth="910.0" spacing="12.0" styleClass="form-box">
+               <padding>
+                  <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+               </padding>
+               <children>
+                  <Label styleClass="subtitle" text="Selected Advertisement Details" />
+                  <Label fx:id="adTitleLabel" styleClass="subtitle" text="Title" wrapText="true" />
+                  <Label fx:id="adPriceLabel" text="Price: -" />
+                  <Label fx:id="adInfoLabel" text="Advertisement information" wrapText="true" />
+                  <Label fx:id="adSellerLabel" text="Seller information" wrapText="true" />
 
+                  <VBox spacing="5.0">
+                     <children>
+                        <Label text="Description" />
+                        <Label fx:id="adDescriptionLabel" text="-" wrapText="true" />
+                     </children>
+                  </VBox>
+
+                  <HBox alignment="CENTER" spacing="10.0">
+                     <children>
+                        <Button fx:id="previousImageButton" mnemonicParsing="false" onAction="#handlePreviousImage" text="Previous" />
+
+                        <StackPane prefHeight="280.0" prefWidth="430.0" styleClass="form-box">
+                           <children>
+                              <ImageView fx:id="adImageView" fitHeight="260.0" fitWidth="400.0" preserveRatio="true" />
+                              <Label fx:id="adImageCounterLabel" style="-fx-background-color: rgba(0,0,0,0.55); -fx-text-fill: white; -fx-padding: 5 9 5 9;" StackPane.alignment="BOTTOM_CENTER" text="No images available" />
+                           </children>
+                        </StackPane>
+
+                        <Button fx:id="nextImageButton" mnemonicParsing="false" onAction="#handleNextImage" text="Next" />
+                     </children>
+                  </HBox>
+
+                  <VBox spacing="5.0">
+                     <children>
+                        <Label text="Specifications" />
+                        <VBox fx:id="adAttributesBox" spacing="5.0" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+
+            <Label fx:id="messageLabel" styleClass="error-label" text="" wrapText="true" />
          </children>
       </VBox>
-   </children>
-</VBox>
+   </content>
+</ScrollPane>

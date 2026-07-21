@@ -12,6 +12,7 @@ import com.example.secondhand.entity.UserStatus;
 import com.example.secondhand.exception.NotAllowedException;
 import com.example.secondhand.exception.NotFoundException;
 import com.example.secondhand.repository.AdvertisementRepository;
+import com.example.secondhand.repository.ConversationRepository;
 import com.example.secondhand.repository.SellerRatingRepository;
 import com.example.secondhand.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -27,11 +28,13 @@ public class SellerRatingService {
     private final SellerRatingRepository sellerRatingRepository;
     private final UserRepository userRepository;
     private final AdvertisementRepository advertisementRepository;
+    private final ConversationRepository conversationRepository;
 
-    public SellerRatingService(SellerRatingRepository sellerRatingRepository, UserRepository userRepository, AdvertisementRepository advertisementRepository) {
+    public SellerRatingService(SellerRatingRepository sellerRatingRepository, UserRepository userRepository, AdvertisementRepository advertisementRepository, ConversationRepository conversationRepository) {
         this.sellerRatingRepository = sellerRatingRepository;
         this.userRepository = userRepository;
         this.advertisementRepository = advertisementRepository;
+        this.conversationRepository = conversationRepository;
     }
 
     @Transactional
@@ -64,7 +67,6 @@ public class SellerRatingService {
         }
 
         Advertisement advertisement = foundAdvertisement.get();
-
         AdStatus adStatus = advertisement.getAdStatus();
 
         if (adStatus == AdStatus.PENDING || adStatus == AdStatus.REJECTED || adStatus == AdStatus.DELETED) {
@@ -79,6 +81,12 @@ public class SellerRatingService {
 
         if (seller.getUserStatus() != UserStatus.ACTIVE) {
             throw new NotAllowedException("Seller account is not active");
+        }
+
+        boolean hasConversation = conversationRepository.existsBySellerIdAndBuyerIdAndAdvertisementId(seller.getId(), buyerId, advertisement.getId());
+
+        if (!hasConversation) {
+            throw new NotAllowedException("You must have a conversation with the seller before rating");
         }
 
         if (sellerRatingRepository.existsByBuyerIdAndAdvertisementId(buyerId, advertisement.getId())) {
@@ -96,7 +104,6 @@ public class SellerRatingService {
         }
 
         SellerRating rating = new SellerRating(buyer, seller, advertisement, request.getRate(), comment);
-
         SellerRating savedRating = sellerRatingRepository.save(rating);
 
         return makeRatingResponse(savedRating);
@@ -112,7 +119,6 @@ public class SellerRatingService {
         }
 
         List<SellerRating> ratings = sellerRatingRepository.findAllBySellerId(sellerId);
-
         List<SellerRatingResponse> responses = new ArrayList<>();
 
         for (SellerRating rating : ratings) {
@@ -133,11 +139,9 @@ public class SellerRatingService {
         }
 
         User seller = foundSeller.get();
-
         List<SellerRating> ratings = sellerRatingRepository.findAllBySellerId(sellerId);
 
         long ratingCount = ratings.size();
-
         double averageRate = 0;
 
         if (ratingCount > 0) {
@@ -154,18 +158,7 @@ public class SellerRatingService {
     }
 
     private SellerRatingResponse makeRatingResponse(SellerRating rating) {
-
-        SellerRatingResponse response = new SellerRatingResponse(
-                rating.getId(),
-                rating.getAdvertisement().getId(),
-                rating.getAdvertisement().getTitle(),
-                rating.getBuyer().getId(),
-                rating.getBuyer().getUsername(),
-                rating.getSeller().getId(),
-                rating.getSeller().getUsername(),
-                rating.getRate(),
-                rating.getComment()
-        );
+        SellerRatingResponse response = new SellerRatingResponse(rating.getId(), rating.getAdvertisement().getId(), rating.getAdvertisement().getTitle(), rating.getBuyer().getId(), rating.getBuyer().getUsername(), rating.getSeller().getId(), rating.getSeller().getUsername(), rating.getRate(), rating.getComment());
 
         return response;
     }

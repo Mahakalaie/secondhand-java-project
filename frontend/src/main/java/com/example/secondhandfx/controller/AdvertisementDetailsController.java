@@ -2,12 +2,12 @@ package com.example.secondhandfx.controller;
 
 import com.example.secondhandfx.api.ApiClient;
 import com.example.secondhandfx.api.ApiResponse;
+import com.example.secondhandfx.api.ApiSettings;
 import com.example.secondhandfx.dto.AdvertisementAttributeResponse;
 import com.example.secondhandfx.dto.AdvertisementDetailsResponse;
+import com.example.secondhandfx.dto.ConversationResponse;
 import com.example.secondhandfx.dto.ErrorResponse;
 import com.example.secondhandfx.dto.SellerRatingSummaryResponse;
-import com.example.secondhandfx.dto.ConversationResponse;
-import com.example.secondhandfx.api.ApiSettings;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
 import com.google.gson.Gson;
@@ -22,8 +22,8 @@ import javafx.scene.layout.VBox;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.Map;
+import java.util.Optional;
 
 public class AdvertisementDetailsController {
 
@@ -45,6 +45,7 @@ public class AdvertisementDetailsController {
     @FXML private VBox ratingBox;
     @FXML private Button previousImageButton;
     @FXML private Button nextImageButton;
+    @FXML private Button favoriteButton;
     @FXML private ImageView imageView;
 
     private final ApiClient apiClient = new ApiClient();
@@ -79,7 +80,13 @@ public class AdvertisementDetailsController {
         }
 
         try {
-            ApiResponse response = apiClient.get("/api/advertisements/" + advertisementId);
+            ApiResponse response;
+
+            if (SceneManager.getAdvertisementDetailsSource().equals("MY_ADVERTISEMENTS")) {
+                response = apiClient.get("/api/advertisements/" + advertisementId + "/edit", UserSession.getToken());
+            } else {
+                response = apiClient.get("/api/advertisements/" + advertisementId);
+            }
 
             if (!response.isSuccess()) {
                 showError(response);
@@ -146,6 +153,7 @@ public class AdvertisementDetailsController {
         attributesContainer.getChildren().clear();
 
         List<AdvertisementAttributeResponse> attributes = advertisementDetails.getAttributes();
+
         if (attributes != null && !attributes.isEmpty()) {
             for (AdvertisementAttributeResponse attribute : attributes) {
                 Label label = new Label(attribute.getAttributeName() + ": " + attribute.getAttributeValue());
@@ -160,18 +168,20 @@ public class AdvertisementDetailsController {
     private void configureActionButtons() {
         boolean loggedIn = UserSession.isLoggedIn();
         boolean isAdmin = UserSession.isAdmin();
-        boolean isOwner = loggedIn
-                && !isAdmin
-                && advertisementDetails != null
-                && advertisementDetails.getSellerId() != null
-                && UserSession.getUserId() != null
-                && UserSession.getUserId().equals(advertisementDetails.getSellerId());
-
+        boolean isOwner = loggedIn && !isAdmin && advertisementDetails != null && advertisementDetails.getSellerId() != null && UserSession.getUserId() != null && UserSession.getUserId().equals(advertisementDetails.getSellerId());
         boolean showAnyUserActions = loggedIn && !isAdmin;
 
         setManagedVisible(ownerActionsBox, isOwner);
         setManagedVisible(visitorActionsBox, showAnyUserActions && !isOwner);
-        setManagedVisible(ratingBox, showAnyUserActions);
+        setManagedVisible(ratingBox, showAnyUserActions && !isOwner);
+
+        if (favoriteButton != null) {
+            if (SceneManager.getAdvertisementDetailsSource().equals("FAVORITES")) {
+                favoriteButton.setText("Remove from Favorites");
+            } else {
+                favoriteButton.setText("Add to Favorites");
+            }
+        }
     }
 
     private void showCurrentImage() {
@@ -186,6 +196,7 @@ public class AdvertisementDetailsController {
         if (currentImageIndex < 0) {
             currentImageIndex = 0;
         }
+
         if (currentImageIndex >= imageUrls.size()) {
             currentImageIndex = 0;
         }
@@ -202,6 +213,7 @@ public class AdvertisementDetailsController {
         }
 
         boolean multipleImages = imageUrls.size() > 1;
+
         setManagedVisible(previousImageButton, multipleImages);
         setManagedVisible(nextImageButton, multipleImages);
         previousImageButton.setDisable(!multipleImages);
@@ -230,7 +242,15 @@ public class AdvertisementDetailsController {
 
     @FXML
     private void handleBack() {
-        SceneManager.showHomePage();
+        String source = SceneManager.getAdvertisementDetailsSource();
+
+        if (source.equals("MY_ADVERTISEMENTS")) {
+            SceneManager.showMyAdvertisementsPage();
+        } else if (source.equals("FAVORITES")) {
+            SceneManager.showFavoritesPage();
+        } else {
+            SceneManager.showHomePage();
+        }
     }
 
     @FXML
@@ -256,8 +276,7 @@ public class AdvertisementDetailsController {
                 return;
             }
 
-            messageLabel.setText("Advertisement marked as sold");
-            loadAdvertisementDetails();
+            SceneManager.showMyAdvertisementsPage();
 
         } catch (Exception e) {
             messageLabel.setText("Could not mark advertisement as sold");
@@ -278,7 +297,7 @@ public class AdvertisementDetailsController {
                 return;
             }
 
-            SceneManager.showHomePage();
+            SceneManager.showMyAdvertisementsPage();
 
         } catch (Exception e) {
             messageLabel.setText("Could not delete advertisement");
@@ -302,25 +321,24 @@ public class AdvertisementDetailsController {
             return;
         }
 
-        if (advertisementDetails.getSellerId() != null
-                && UserSession.getUserId() != null
-                && UserSession.getUserId().equals(advertisementDetails.getSellerId())) {
+        if (advertisementDetails.getSellerId() != null && UserSession.getUserId() != null && UserSession.getUserId().equals(advertisementDetails.getSellerId())) {
             messageLabel.setText("You can't start a conversation for your own advertisement");
             return;
         }
 
         TextInputDialog messageDialog = new TextInputDialog();
         messageDialog.setTitle("Start Conversation");
-        messageDialog.setHeaderText("Send a message to " + safeText(advertisementDetails.getSellerUsername())
-                + " about \"" + safeText(advertisementDetails.getTitle()) + "\"");
+        messageDialog.setHeaderText("Send a message to " + safeText(advertisementDetails.getSellerUsername()) + " about \"" + safeText(advertisementDetails.getTitle()) + "\"");
         messageDialog.setContentText("Message:");
 
         Optional<String> messageResult = messageDialog.showAndWait();
+
         if (messageResult.isEmpty()) {
             return;
         }
 
         String content = messageResult.get().trim();
+
         if (content.isEmpty()) {
             messageLabel.setText("Message can't be empty");
             return;
@@ -329,8 +347,7 @@ public class AdvertisementDetailsController {
         try {
             Map<String, Object> conversationPayload = Map.of("advertisementId", advertisementDetails.getId());
             String body = gson.toJson(conversationPayload);
-            ApiResponse conversationResponse = apiClient.post(
-                    "/api/conversations", body, UserSession.getToken());
+            ApiResponse conversationResponse = apiClient.post("/api/conversations", body, UserSession.getToken());
 
             if (!conversationResponse.isSuccess()) {
                 showError(conversationResponse);
@@ -345,10 +362,7 @@ public class AdvertisementDetailsController {
             }
 
             Map<String, Object> messagePayload = Map.of("content", content);
-            ApiResponse chatMessageResponse = apiClient.post(
-                    "/api/conversations/" + conversation.getId() + "/chat-messages",
-                    gson.toJson(messagePayload),
-                    UserSession.getToken());
+            ApiResponse chatMessageResponse = apiClient.post("/api/conversations/" + conversation.getId() + "/chat-messages", gson.toJson(messagePayload), UserSession.getToken());
 
             if (!chatMessageResponse.isSuccess()) {
                 showError(chatMessageResponse);
@@ -374,6 +388,18 @@ public class AdvertisementDetailsController {
         }
 
         try {
+            if (SceneManager.getAdvertisementDetailsSource().equals("FAVORITES")) {
+                ApiResponse response = apiClient.delete("/api/favorites/" + advertisementDetails.getId(), UserSession.getToken());
+
+                if (!response.isSuccess()) {
+                    showError(response);
+                    return;
+                }
+
+                SceneManager.showFavoritesPage();
+                return;
+            }
+
             Map<String, Object> payload = Map.of("advertisementId", advertisementDetails.getId());
             String body = gson.toJson(payload);
             ApiResponse response = apiClient.post("/api/favorites", body, UserSession.getToken());
@@ -386,7 +412,7 @@ public class AdvertisementDetailsController {
             messageLabel.setText("Advertisement added to favorites");
 
         } catch (Exception e) {
-            messageLabel.setText("Could not add to favorites");
+            messageLabel.setText("Could not update favorites");
         }
     }
 
@@ -407,11 +433,13 @@ public class AdvertisementDetailsController {
         rateDialog.setContentText("Rate:");
 
         Optional<String> rateResult = rateDialog.showAndWait();
+
         if (rateResult.isEmpty()) {
             return;
         }
 
         int rate;
+
         try {
             rate = Integer.parseInt(rateResult.get().trim());
         } catch (NumberFormatException e) {
@@ -434,8 +462,6 @@ public class AdvertisementDetailsController {
 
         if (commentResult.isPresent()) {
             comment = commentResult.get().trim();
-        } else {
-            comment = "";
         }
 
         try {
@@ -443,8 +469,9 @@ public class AdvertisementDetailsController {
             payload.put("advertisementId", advertisementDetails.getId());
             payload.put("rate", rate);
             payload.put("comment", comment.isBlank() ? null : comment);
+
             String body = gson.toJson(payload);
-            ApiResponse response = apiClient.post("/api/seller-ratings", body.toString(), UserSession.getToken());
+            ApiResponse response = apiClient.post("/api/seller-ratings", body, UserSession.getToken());
 
             if (!response.isSuccess()) {
                 showError(response);
@@ -511,6 +538,7 @@ public class AdvertisementDetailsController {
             } else {
                 messageLabel.setText("Request failed");
             }
+
         } catch (Exception e) {
             messageLabel.setText("Request failed");
         }

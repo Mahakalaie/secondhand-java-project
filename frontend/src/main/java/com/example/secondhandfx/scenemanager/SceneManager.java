@@ -11,6 +11,7 @@ public class SceneManager {
     private static Stage mainStage;
     private static Integer selectedAdvertisementId;
     private static Integer selectedConversationId;
+    private static String advertisementDetailsSource = "HOME";
 
     public static void setStage(Stage stage) {
         mainStage = stage;
@@ -22,6 +23,10 @@ public class SceneManager {
 
     public static Integer getSelectedConversationId() {
         return selectedConversationId;
+    }
+
+    public static String getAdvertisementDetailsSource() {
+        return advertisementDetailsSource;
     }
 
     public static void showLoginPage() {
@@ -61,12 +66,34 @@ public class SceneManager {
         }
 
         selectedAdvertisementId = advertisementId;
-
         loadPage("/fxml/edit_advertisement.fxml", "Edit Advertisement", 950, 720);
     }
 
     public static void showAdvertisementDetailsPage(Integer advertisementId) {
         selectedAdvertisementId = advertisementId;
+        advertisementDetailsSource = "HOME";
+        loadPage("/fxml/advertisement_details.fxml", "Advertisement Details", 1100, 760);
+    }
+
+    public static void showMyAdvertisementDetailsPage(Integer advertisementId) {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        selectedAdvertisementId = advertisementId;
+        advertisementDetailsSource = "MY_ADVERTISEMENTS";
+        loadPage("/fxml/advertisement_details.fxml", "Advertisement Details", 1100, 760);
+    }
+
+    public static void showFavoriteAdvertisementDetailsPage(Integer advertisementId) {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        selectedAdvertisementId = advertisementId;
+        advertisementDetailsSource = "FAVORITES";
         loadPage("/fxml/advertisement_details.fxml", "Advertisement Details", 1100, 760);
     }
 
@@ -95,7 +122,6 @@ public class SceneManager {
         }
 
         selectedConversationId = conversationId;
-
         loadPage("/fxml/chat.fxml", "Conversation", 900, 700);
     }
 

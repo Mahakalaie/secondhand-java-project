@@ -1,31 +1,39 @@
 package com.example.secondhand.dto.advertisement;
 
 import com.example.secondhand.entity.ItemCondition;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
 public class AdvertisementCreateRequest {
 
     @NotBlank(message = "title can't be empty")
+    @Size(max = 100, message = "title must be at most 100 characters")
     private String title;
 
     @NotBlank(message = "description can't be empty")
+    @Size(max = 2000, message = "description must be at most 2000 characters")
     private String description;
 
     @Positive(message = "price must be positive")
     private long price;
 
     @NotNull(message = "category can't be empty")
+    @Positive(message = "category id must be positive")
     private Integer categoryId;
 
     @NotNull(message = "city can't be empty")
+    @Positive(message = "city id must be positive")
     private Integer cityId;
 
     private ItemCondition itemCondition;
 
+    @Valid
+    @Size(max = 20, message = "attributes must contain at most 20 items")
     private List<AdvertisementAttributeRequest> attributes;
 
     public AdvertisementCreateRequest() {

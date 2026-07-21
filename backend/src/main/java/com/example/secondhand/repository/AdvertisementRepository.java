@@ -3,6 +3,7 @@ package com.example.secondhand.repository;
 import com.example.secondhand.entity.AdStatus;
 import com.example.secondhand.entity.Advertisement;
 import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 
 public interface AdvertisementRepository extends JpaRepository<Advertisement, Integer> {
@@ -15,4 +16,5 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, In
     List<Advertisement> findAllByAdStatusOrderByPriceAsc(AdStatus adStatus);
     List<Advertisement> findAllByAdStatusOrderByPriceDesc(AdStatus adStatus);
     List<Advertisement> findAllByTitleContainingIgnoreCase(String title);
+    List<Advertisement> findAllByOrderByCreatedAtDesc();
 }
