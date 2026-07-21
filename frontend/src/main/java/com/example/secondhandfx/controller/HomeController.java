@@ -23,6 +23,11 @@ public class HomeController {
     @FXML private Label welcomeLabel;
     @FXML private Button loginButton;
     @FXML private Button logoutButton;
+    @FXML private Button myAdsButton;
+    @FXML private Button postAdButton;
+    @FXML private Button favoritesButton;
+    @FXML private Button conversationsButton;
+    @FXML private Button adminPanelButton;
     @FXML private TextField keywordField;
     @FXML private ComboBox<CategoryResponse> categoryComboBox;
     @FXML private ComboBox<CityResponse> cityComboBox;
@@ -40,6 +45,7 @@ public class HomeController {
     private void initialize() {
         showWelcomeText();
         updateLoginButtons();
+        updateRoleButtons();
         fillConditionBox();
         fillSortBox();
         loadCategories();
@@ -62,6 +68,31 @@ public class HomeController {
         } else {
             loginButton.setVisible(true);
             logoutButton.setVisible(false);
+        }
+    }
+
+    private void updateRoleButtons() {
+        if (!UserSession.isLoggedIn()) {
+            myAdsButton.setVisible(false); myAdsButton.setManaged(false);
+            postAdButton.setVisible(false); postAdButton.setManaged(false);
+            favoritesButton.setVisible(false); favoritesButton.setManaged(false);
+            conversationsButton.setVisible(false); conversationsButton.setManaged(false);
+            adminPanelButton.setVisible(false); adminPanelButton.setManaged(false);
+            return;
+        }
+
+        if (UserSession.isAdmin()) {
+            myAdsButton.setVisible(false); myAdsButton.setManaged(false);
+            postAdButton.setVisible(false); postAdButton.setManaged(false);
+            favoritesButton.setVisible(false); favoritesButton.setManaged(false);
+            conversationsButton.setVisible(false); conversationsButton.setManaged(false);
+            adminPanelButton.setVisible(true); adminPanelButton.setManaged(true);
+        } else {
+            myAdsButton.setVisible(true); myAdsButton.setManaged(true);
+            postAdButton.setVisible(true); postAdButton.setManaged(true);
+            favoritesButton.setVisible(true); favoritesButton.setManaged(true);
+            conversationsButton.setVisible(true); conversationsButton.setManaged(true);
+            adminPanelButton.setVisible(false); adminPanelButton.setManaged(false);
         }
     }
 
@@ -397,6 +428,7 @@ public class HomeController {
         UserSession.logout();
         showWelcomeText();
         updateLoginButtons();
+        updateRoleButtons();
         loadAdvertisements();
         messageLabel.setText("Logged out successfully");
     }

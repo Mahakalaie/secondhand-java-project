@@ -62,7 +62,12 @@ public class LoginController {
                 }
 
                 UserSession.login(loginResponse.getUserId(), loginResponse.getUsername(), loginResponse.getRole(), loginResponse.getToken());
-                SceneManager.showHomePage();
+
+                if (UserSession.isAdmin()) {
+                    SceneManager.showAdminPanelPage();
+                } else {
+                    SceneManager.showHomePage();
+                }
 
             } else {
                 showError(response);
