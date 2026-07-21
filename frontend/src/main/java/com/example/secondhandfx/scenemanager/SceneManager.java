@@ -10,6 +10,7 @@ public class SceneManager {
 
     private static Stage mainStage;
     private static Integer selectedAdvertisementId;
+    private static Integer selectedConversationId;
 
     public static void setStage(Stage stage) {
         mainStage = stage;
@@ -17,6 +18,10 @@ public class SceneManager {
 
     public static Integer getSelectedAdvertisementId() {
         return selectedAdvertisementId;
+    }
+
+    public static Integer getSelectedConversationId() {
+        return selectedConversationId;
     }
 
     public static void showLoginPage() {
@@ -63,6 +68,35 @@ public class SceneManager {
     public static void showAdvertisementDetailsPage(Integer advertisementId) {
         selectedAdvertisementId = advertisementId;
         loadPage("/fxml/advertisement_details.fxml", "Advertisement Details", 1100, 760);
+    }
+
+    public static void showFavoritesPage() {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        loadPage("/fxml/favorites.fxml", "My Favorites", 950, 700);
+    }
+
+    public static void showConversationsPage() {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        loadPage("/fxml/conversations.fxml", "My Conversations", 950, 700);
+    }
+
+    public static void showChatPage(Integer conversationId) {
+        if (!UserSession.isLoggedIn()) {
+            showLoginPage();
+            return;
+        }
+
+        selectedConversationId = conversationId;
+
+        loadPage("/fxml/chat.fxml", "Conversation", 900, 700);
     }
 
     public static void showAdminPanelPage() {

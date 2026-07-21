@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.secondhandfx.controller.ConversationsController">
+
+   <children>
+
+      <VBox prefHeight="700.0" prefWidth="950.0" spacing="12.0">
+
+         <padding>
+            <Insets bottom="25.0" left="35.0" right="35.0" top="20.0" />
+         </padding>
+
+         <children>
+
+            <HBox alignment="CENTER_LEFT"
+                  prefHeight="45.0"
+                  prefWidth="880.0"
+                  spacing="12.0"
+                  styleClass="nav-bar">
+
+               <children>
+
+                  <Label styleClass="page-title"
+                         text="My Conversations" />
+
+                  <Button mnemonicParsing="false"
+                          onAction="#handleBack"
+                          prefWidth="100.0"
+                          text="Back" />
+
+               </children>
+
+            </HBox>
+
+            <VBox maxWidth="880.0"
+                  prefHeight="80.0"
+                  prefWidth="880.0"
+                  spacing="10.0"
+                  styleClass="form-box">
+
+               <padding>
+                  <Insets bottom="12.0"
+                          left="15.0"
+                          right="15.0"
+                          top="12.0" />
+               </padding>
+
+               <children>
+
+                  <Label text="Click on a conversation to open the chat." />
+
+               </children>
+
+            </VBox>
+
+            <Label text="Your Conversations" />
+
+            <ListView fx:id="conversationsListView"
+                      maxWidth="880.0"
+                      onMouseClicked="#handleOpenConversation"
+                      prefHeight="430.0"
+                      prefWidth="880.0" />
+
+            <HBox alignment="CENTER"
+                  prefHeight="45.0"
+                  prefWidth="880.0"
+                  spacing="10.0">
+
+               <children>
+
+                  <Button mnemonicParsing="false"
+                          onAction="#handleRefresh"
+                          prefWidth="130.0"
+                          text="Refresh" />
+
+               </children>
+
+            </HBox>
+
+            <Label fx:id="messageLabel"
+                   styleClass="error-label"
+                   text=""
+                   wrapText="true" />
+
+         </children>
+
+      </VBox>
+
+   </children>
+
+</VBox>

@@ -46,11 +46,12 @@
 
             <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="930.0" spacing="10.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#handleRefresh" prefWidth="120.0" text="All Ads" />
-                  <Button mnemonicParsing="false" onAction="#handleMyAds" prefWidth="120.0" text="My Ads" />
-                  <Button mnemonicParsing="false" onAction="#handleCreateAd" prefWidth="130.0" text="Post Ad" />
-                  <Button mnemonicParsing="false" onAction="#handleFavorites" prefWidth="120.0" text="Favorites" />
-                  <Button mnemonicParsing="false" onAction="#handleAdminPanel" prefWidth="130.0" text="Admin Panel" />
+                  <Button mnemonicParsing="false" onAction="#handleRefresh" prefWidth="110.0" text="All Ads" />
+                  <Button mnemonicParsing="false" onAction="#handleMyAds" prefWidth="110.0" text="My Ads" />
+                  <Button mnemonicParsing="false" onAction="#handleCreateAd" prefWidth="120.0" text="Post Ad" />
+                  <Button mnemonicParsing="false" onAction="#handleFavorites" prefWidth="110.0" text="Favorites" />
+                  <Button mnemonicParsing="false" onAction="#handleConversations" prefWidth="130.0" text="Conversations" />
+                  <Button mnemonicParsing="false" onAction="#handleAdminPanel" prefWidth="120.0" text="Admin Panel" />
                </children>
             </HBox>
 

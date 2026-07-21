@@ -349,7 +349,27 @@ public class HomeController {
             return;
         }
 
-        messageLabel.setText("Favorites page is teammate part.");
+        if (UserSession.isAdmin()) {
+            messageLabel.setText("Admins can't use favorites");
+            return;
+        }
+
+        SceneManager.showFavoritesPage();
+    }
+
+    @FXML
+    private void handleConversations() {
+        if (!UserSession.isLoggedIn()) {
+            messageLabel.setText("Please login first to view your conversations");
+            return;
+        }
+
+        if (UserSession.isAdmin()) {
+            messageLabel.setText("Admins can't view conversations");
+            return;
+        }
+
+        SceneManager.showConversationsPage();
     }
 
     @FXML

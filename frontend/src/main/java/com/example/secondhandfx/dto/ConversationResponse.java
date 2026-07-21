@@ -70,4 +70,15 @@ public class ConversationResponse {
     public long getUnreadCount() {
         return unreadCount;
     }
+
+    @Override
+    public String toString() {
+        String lastMessage = lastMessageContent;
+
+        if (lastMessage == null || lastMessage.isBlank()) {
+            lastMessage = "No messages yet";
+        }
+
+        return counterpartUsername + " | " + advertisementTitle + " | " + lastMessage + " | Unread: " + unreadCount;
+    }
 }
