@@ -95,6 +95,10 @@ public class ConversationService {
 
         User user = foundUser.get();
 
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
+            throw new NotAllowedException("Can't view conversations because your account is not active");
+        }
+
         if(UserRole.ADMIN == user.getUserRole()) {
             throw new NotAllowedException("Admins can't view conversations");
         }
