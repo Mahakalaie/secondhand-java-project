@@ -212,13 +212,20 @@ public class CreateAdvertisementController {
 
             AdvertisementCreatedResponse created = gson.fromJson(response.getBody(), AdvertisementCreatedResponse.class);
 
-            int failedImages = 0;
+            List<String> imageErrors = new ArrayList<>();
             if (created != null && created.getAdvertisementId() != null) {
-                failedImages = uploadImages(created.getAdvertisementId());
+                imageErrors = uploadImages(created.getAdvertisementId());
             }
 
-            if (failedImages > 0) {
-                setSuccess("Advertisement created and pending admin review, but " + failedImages + " image(s) failed to upload.");
+            if (!imageErrors.isEmpty()) {
+                StringBuilder message = new StringBuilder();
+                message.append("Advertisement created and pending admin review, but ")
+                        .append(imageErrors.size())
+                        .append(" image(s) failed to upload.");
+                for (String imageError : imageErrors) {
+                    message.append("\n- ").append(imageError);
+                }
+                setSuccess(message.toString());
             } else {
                 setSuccess("Advertisement created successfully and pending admin review.");
             }
@@ -230,8 +237,8 @@ public class CreateAdvertisementController {
         }
     }
 
-    private int uploadImages(Integer advertisementId) {
-        int failedCount = 0;
+    private List<String> uploadImages(Integer advertisementId) {
+        List<String> errors = new ArrayList<>();
 
         for (String url : imagesListView.getItems()) {
             Map<String, Object> imageRequest = new HashMap<>();
@@ -246,14 +253,14 @@ public class CreateAdvertisementController {
                 );
 
                 if (!imageResponse.isSuccess()) {
-                    failedCount++;
+                    errors.add(url + ": " + extractErrorMessage(imageResponse.getBody()));
                 }
             } catch (Exception e) {
-                failedCount++;
+                errors.add(url + ": Backend is not available or the request failed");
             }
         }
 
-        return failedCount;
+        return errors;
     }
 
     private List<Map<String, String>> collectAttributes() {
