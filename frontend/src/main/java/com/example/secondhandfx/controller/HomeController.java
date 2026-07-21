@@ -360,6 +360,11 @@ public class HomeController {
             return;
         }
 
+        if (UserSession.isAdmin()) {
+            messageLabel.setText("Admins can't post ads");
+            return;
+        }
+
         SceneManager.showCreateAdvertisementPage();
     }
 
@@ -367,6 +372,11 @@ public class HomeController {
     private void handleMyAds() {
         if (!UserSession.isLoggedIn()) {
             messageLabel.setText("Please login first to view your advertisements");
+            return;
+        }
+
+        if (UserSession.isAdmin()) {
+            messageLabel.setText("Admins can't use My Ads");
             return;
         }
 
