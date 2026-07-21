@@ -21,10 +21,7 @@ public class ApiClient {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -38,10 +35,7 @@ public class ApiClient {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -55,10 +49,7 @@ public class ApiClient {
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -73,10 +64,7 @@ public class ApiClient {
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -90,10 +78,7 @@ public class ApiClient {
                 .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -108,10 +93,7 @@ public class ApiClient {
                 .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -124,10 +106,7 @@ public class ApiClient {
                 .DELETE()
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }
@@ -141,10 +120,22 @@ public class ApiClient {
                 .DELETE()
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        return new ApiResponse(response.statusCode(), response.body());
+    }
+
+    public ApiResponse delete(String path, String jsonBody, String token) throws Exception {
+        String url = ApiSettings.BASE_URL + path;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .method("DELETE", HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         return new ApiResponse(response.statusCode(), response.body());
     }

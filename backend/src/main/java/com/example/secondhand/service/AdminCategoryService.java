@@ -14,7 +14,6 @@ import com.example.secondhand.repository.CategoryRepository;
 import com.example.secondhand.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -32,16 +31,13 @@ public class AdminCategoryService {
 
     @Transactional(readOnly = true)
     public List<AdminCategoryResponse> getAllCategories(Integer adminId) {
-
         checkAdmin(adminId);
 
         List<Category> categories = categoryRepository.findAll();
-
         List<AdminCategoryResponse> responses = new ArrayList<>();
 
         for (Category category : categories) {
-            AdminCategoryResponse response = makeCategoryResponse(category);
-            responses.add(response);
+            responses.add(makeCategoryResponse(category));
         }
 
         return responses;
@@ -49,7 +45,6 @@ public class AdminCategoryService {
 
     @Transactional
     public AdminCategoryResponse createCategory(AdminCategoryRequest request, Integer adminId) {
-
         checkAdmin(adminId);
 
         String name = request.getName().trim();
@@ -59,7 +54,6 @@ public class AdminCategoryService {
         }
 
         Category category = new Category(name);
-
         Category savedCategory = categoryRepository.save(category);
 
         return makeCategoryResponse(savedCategory);
@@ -67,19 +61,10 @@ public class AdminCategoryService {
 
     @Transactional
     public void updateCategory(Integer categoryId, AdminCategoryRequest request, Integer adminId) {
-
         checkAdmin(adminId);
 
-        Optional<Category> foundCategory = categoryRepository.findById(categoryId);
-
-        if (foundCategory.isEmpty()) {
-            throw new NotFoundException("Category not found");
-        }
-
-        Category category = foundCategory.get();
-
+        Category category = getCategory(categoryId);
         String name = request.getName().trim();
-
         Optional<Category> foundCategoryByName = categoryRepository.findByNameIgnoreCase(name);
 
         if (foundCategoryByName.isPresent() && !foundCategoryByName.get().getId().equals(categoryId)) {
@@ -91,16 +76,9 @@ public class AdminCategoryService {
 
     @Transactional
     public void deleteCategory(Integer categoryId, Integer adminId) {
-
         checkAdmin(adminId);
 
-        Optional<Category> foundCategory = categoryRepository.findById(categoryId);
-
-        if (foundCategory.isEmpty()) {
-            throw new NotFoundException("Category not found");
-        }
-
-        Category category = foundCategory.get();
+        Category category = getCategory(categoryId);
 
         if (category.getCategoryStatus() == CategoryStatus.INACTIVE) {
             throw new NotAllowedException("Category is already inactive");
@@ -109,8 +87,30 @@ public class AdminCategoryService {
         category.setCategoryStatus(CategoryStatus.INACTIVE);
     }
 
-    private User checkAdmin(Integer adminId) {
+    @Transactional
+    public void activateCategory(Integer categoryId, Integer adminId) {
+        checkAdmin(adminId);
 
+        Category category = getCategory(categoryId);
+
+        if (category.getCategoryStatus() == CategoryStatus.ACTIVE) {
+            throw new NotAllowedException("Category is already active");
+        }
+
+        category.setCategoryStatus(CategoryStatus.ACTIVE);
+    }
+
+    private Category getCategory(Integer categoryId) {
+        Optional<Category> foundCategory = categoryRepository.findById(categoryId);
+
+        if (foundCategory.isEmpty()) {
+            throw new NotFoundException("Category not found");
+        }
+
+        return foundCategory.get();
+    }
+
+    private User checkAdmin(Integer adminId) {
         Optional<User> foundUser = userRepository.findById(adminId);
 
         if (foundUser.isEmpty()) {
@@ -131,9 +131,6 @@ public class AdminCategoryService {
     }
 
     private AdminCategoryResponse makeCategoryResponse(Category category) {
-
-        AdminCategoryResponse response = new AdminCategoryResponse(category.getId(), category.getName(), category.getCategoryStatus().name());
-
-        return response;
+        return new AdminCategoryResponse(category.getId(), category.getName(), category.getCategoryStatus().name());
     }
 }

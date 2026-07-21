@@ -3,16 +3,20 @@ package com.example.secondhand.dto.rating;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class SellerRatingRequest {
 
     @NotNull(message = "Advertisement id can't be empty")
+    @Positive(message = "Advertisement id must be positive")
     private Integer advertisementId;
 
     @Min(value = 1, message = "Rate must be at least 1")
     @Max(value = 5, message = "Rate must be at most 5")
     private int rate;
 
+    @Size(max = 500, message = "Comment must be at most 500 characters")
     private String comment;
 
     public SellerRatingRequest() {

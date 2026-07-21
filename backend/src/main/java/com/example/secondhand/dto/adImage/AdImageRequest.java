@@ -3,6 +3,8 @@ package com.example.secondhand.dto.adImage;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class AdImageRequest {
 
@@ -11,9 +13,11 @@ public class AdImageRequest {
             regexp = "^(https?://|file:/|[a-zA-Z]:\\\\).*$",
             message = "Must be a web URL (http/https), a file URI (file:/), or a local drive path (C:\\)"
     )
+    @Size(max = 2048, message = "Image url must be at most 2048 characters")
     private String url;
 
     @NotNull(message = "No ad found to add image to")
+    @Positive(message = "Advertisement id must be positive")
     private Integer advertisementId;
 
     public AdImageRequest() {
@@ -28,15 +32,7 @@ public class AdImageRequest {
         return url;
     }
 
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
     public Integer getAdvertisementId() {
         return advertisementId;
-    }
-
-    public void setAdvertisementId(Integer advertisementId) {
-        this.advertisementId = advertisementId;
     }
 }

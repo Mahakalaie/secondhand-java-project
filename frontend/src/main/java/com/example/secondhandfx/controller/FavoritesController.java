@@ -67,32 +67,7 @@ public class FavoritesController {
             return;
         }
 
-        SceneManager.showAdvertisementDetailsPage(selectedAd.getId());
-    }
-
-    @FXML
-    private void handleRemoveFavorite() {
-        AdvertisementListResponse selectedAd = favoritesListView.getSelectionModel().getSelectedItem();
-
-        if (selectedAd == null) {
-            messageLabel.setText("Please select an advertisement first");
-            return;
-        }
-
-        try {
-            ApiResponse response = apiClient.delete("/api/favorites/" + selectedAd.getId(), UserSession.getToken());
-
-            if (!response.isSuccess()) {
-                showError(response);
-                return;
-            }
-
-            loadFavorites();
-            messageLabel.setText("Advertisement removed from favorites");
-
-        } catch (Exception e) {
-            messageLabel.setText("Could not remove advertisement from favorites");
-        }
+        SceneManager.showFavoriteAdvertisementDetailsPage(selectedAd.getId());
     }
 
     @FXML

@@ -33,32 +33,34 @@
                                 <Label fx:id="titleLabel" styleClass="subtitle" text="Title" wrapText="true" />
                                 <Label fx:id="priceLabel" text="Price: -" />
 
-                                <VBox spacing="8.0" maxWidth="980.0">
+                                <VBox maxWidth="980.0" spacing="8.0">
                                     <children>
                                         <Label text="Images" />
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="previousImageButton" mnemonicParsing="false" onAction="#handlePreviousImage" text="Previous" />
+
                                                 <StackPane prefHeight="320.0" prefWidth="460.0" styleClass="form-box">
                                                     <children>
                                                         <ImageView fx:id="imageView" fitHeight="300.0" fitWidth="430.0" preserveRatio="true" />
                                                         <Label fx:id="imageCounterLabel" style="-fx-background-color: rgba(0,0,0,0.55); -fx-text-fill: white; -fx-padding: 6 10 6 10; -fx-background-radius: 10;" StackPane.alignment="BOTTOM_CENTER" text="No images available" />
                                                     </children>
                                                 </StackPane>
+
                                                 <Button fx:id="nextImageButton" mnemonicParsing="false" onAction="#handleNextImage" text="Next" />
                                             </children>
                                         </HBox>
                                     </children>
                                 </VBox>
 
-                                <VBox spacing="6.0" maxWidth="980.0">
+                                <VBox maxWidth="980.0" spacing="6.0">
                                     <children>
                                         <Label text="Description" />
                                         <Label fx:id="descriptionLabel" wrapText="true" />
                                     </children>
                                 </VBox>
 
-                                <HBox alignment="TOP_LEFT" spacing="40.0" maxWidth="980.0">
+                                <HBox alignment="TOP_LEFT" maxWidth="980.0" spacing="40.0">
                                     <children>
                                         <VBox spacing="6.0">
                                             <children>
@@ -81,11 +83,12 @@
                                     </children>
                                 </HBox>
 
-                                <HBox alignment="CENTER" spacing="20.0" maxWidth="980.0">
+                                <HBox alignment="CENTER" maxWidth="980.0" spacing="20.0">
                                     <children>
                                         <VBox fx:id="ownerActionsBox" alignment="CENTER" spacing="10.0">
                                             <children>
                                                 <Label text="Owner actions" />
+
                                                 <HBox alignment="CENTER" spacing="10.0">
                                                     <children>
                                                         <Button mnemonicParsing="false" onAction="#handleEditAdvertisement" text="Edit Advertisement" />
@@ -99,10 +102,11 @@
                                         <VBox fx:id="visitorActionsBox" alignment="CENTER" spacing="10.0">
                                             <children>
                                                 <Label text="Buyer actions" />
+
                                                 <HBox alignment="CENTER" spacing="10.0">
                                                     <children>
                                                         <Button mnemonicParsing="false" onAction="#handleStartConversation" text="Start Conversation" />
-                                                        <Button mnemonicParsing="false" onAction="#handleAddToFavorites" text="Add to Favorites" />
+                                                        <Button fx:id="favoriteButton" mnemonicParsing="false" onAction="#handleAddToFavorites" text="Add to Favorites" />
                                                     </children>
                                                 </HBox>
                                             </children>
