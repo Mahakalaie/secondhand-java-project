@@ -482,10 +482,6 @@ public class AdvertisementDetailsController {
             return trimmed;
         }
 
-        if (trimmed.startsWith("/")) {
-            return ApiSettings.BASE_URL + trimmed;
-        }
-
         try {
             return Path.of(trimmed).toUri().toString();
         } catch (Exception e) {

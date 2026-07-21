@@ -2,11 +2,15 @@ package com.example.secondhand.dto.adImage;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import org.hibernate.validator.constraints.URL;
+import jakarta.validation.constraints.Pattern;
 
 public class AdImageRequest {
 
     @NotBlank(message = "Image url can't be empty")
+    @Pattern(
+            regexp = "^(https?://|file:/|[a-zA-Z]:\\\\).*$",
+            message = "Must be a web URL (http/https), a file URI (file:/), or a local drive path (C:\\)"
+    )
     private String url;
 
     @NotNull(message = "No ad found to add image to")
