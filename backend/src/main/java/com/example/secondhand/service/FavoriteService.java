@@ -110,6 +110,14 @@ public class FavoriteService {
 
         User user = foundUser.get();
 
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
+            throw new NotAllowedException("Can't view favorites because your account is not active");
+        }
+
+        if (UserRole.ADMIN == user.getUserRole()) {
+            throw new NotAllowedException("Admins can't view favorites");
+        }
+
         List<Favorite> favoriteLinks = favoriteRepository.findAllByUserIdOrderByIdDesc(userId);
 
         List<AdvertisementListResponse> responses = new ArrayList<>();
