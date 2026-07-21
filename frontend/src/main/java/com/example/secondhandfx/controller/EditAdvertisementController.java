@@ -6,14 +6,19 @@ import com.example.secondhandfx.dto.AdvertisementDetailsResponse;
 import com.example.secondhandfx.dto.AdvertisementUpdateRequest;
 import com.example.secondhandfx.dto.CityResponse;
 import com.example.secondhandfx.dto.ErrorResponse;
+import com.example.secondhandfx.dto.AdImageRequest;
 import com.example.secondhandfx.scenemanager.SceneManager;
 import com.example.secondhandfx.usersession.UserSession;
 import com.google.gson.Gson;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EditAdvertisementController {
 
@@ -32,6 +37,10 @@ public class EditAdvertisementController {
     @FXML private ComboBox<CityResponse> cityComboBox;
 
     @FXML private ComboBox<String> conditionComboBox;
+
+    @FXML private TextField imageUrlField;
+
+    @FXML private ListView<String> imagesListView;
 
     @FXML private Label messageLabel;
 
@@ -114,11 +123,19 @@ public class EditAdvertisementController {
             }
 
             selectCity(advertisement.getCityName());
+            loadImages(advertisement.getImageUrls());
 
             messageLabel.setText("Advertisement loaded");
 
         } catch (Exception e) {
             messageLabel.setText("Could not load advertisement");
+        }
+    }
+
+    private void loadImages(List<String> imageUrls) {
+        imagesListView.getItems().clear();
+        if (imageUrls != null) {
+            imagesListView.getItems().addAll(imageUrls);
         }
     }
 
@@ -133,6 +150,28 @@ public class EditAdvertisementController {
                 return;
             }
         }
+    }
+
+    @FXML
+    private void handleAddImage() {
+        String url = imageUrlField.getText().trim();
+        if (url.isBlank()) {
+            messageLabel.setText("Enter an image URL before adding it");
+            return;
+        }
+        imagesListView.getItems().add(url);
+        imageUrlField.clear();
+        messageLabel.setText("Image added to the list");
+    }
+    @FXML
+    private void handleRemoveImage() {
+        String selected = imagesListView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            messageLabel.setText("Select an image to remove");
+            return;
+        }
+        imagesListView.getItems().remove(selected);
+        messageLabel.setText("Image removed from the list");
     }
 
     @FXML
@@ -195,6 +234,16 @@ public class EditAdvertisementController {
                 return;
             }
 
+            List<String> imageErrors = synchronizeImages(advertisementId);
+            if (!imageErrors.isEmpty()) {
+                StringBuilder builder = new StringBuilder("Advertisement updated, but some images could not be saved:");
+                for (String error : imageErrors) {
+                    builder.append("\n- ").append(error);
+                }
+                messageLabel.setText(builder.toString());
+                return;
+            }
+
             messageLabel.setText("Advertisement updated successfully");
 
         } catch (NumberFormatException e) {
@@ -203,6 +252,33 @@ public class EditAdvertisementController {
         } catch (Exception e) {
             messageLabel.setText("Update failed");
         }
+    }
+
+    private List<String> synchronizeImages(Integer advertisementId) {
+        List<String> errors = new ArrayList<>();
+        try {
+            ApiResponse deleteResponse = apiClient.delete("/api/ad_images/" + advertisementId, UserSession.getToken());
+            if (!deleteResponse.isSuccess()) {
+                errors.add("Could not clear existing images: " + extractErrorMessage(deleteResponse.getBody()));
+                return errors;
+            }
+        } catch (Exception e) {
+            errors.add("Could not clear existing images: Backend is not available or the request failed");
+            return errors;
+        }
+        for (String url : imagesListView.getItems()) {
+            try {
+                AdImageRequest request = new AdImageRequest(url, advertisementId);
+                String json = gson.toJson(request);
+                ApiResponse imageResponse = apiClient.post("/api/ad_images", json, UserSession.getToken());
+                if (!imageResponse.isSuccess()) {
+                    errors.add(url + ": " + extractErrorMessage(imageResponse.getBody()));
+                }
+            } catch (Exception e) {
+                errors.add(url + ": Backend is not available or the request failed");
+            }
+        }
+        return errors;
     }
 
     @FXML
@@ -222,6 +298,18 @@ public class EditAdvertisementController {
 
         } catch (Exception e) {
             messageLabel.setText("Request failed");
+        }
+    }
+
+    private String extractErrorMessage(String responseBody) {
+        try {
+            ErrorResponse errorResponse = gson.fromJson(responseBody, ErrorResponse.class);
+            if (errorResponse != null) {
+                return errorResponse.toDisplayText();
+            }
+            return "Request failed";
+        } catch (Exception e) {
+            return "Request failed";
         }
     }
 }
