@@ -241,7 +241,7 @@ public class AdminPanelController {
         adTitleLabel.setText(safe(advertisement.getTitle()));
         adPriceLabel.setText("Price: " + advertisement.getPrice());
         adInfoLabel.setText("Category: " + safe(advertisement.getCategoryName()) + " | City: " + safe(advertisement.getCityName()) + " | Condition: " + safe(advertisement.getItemCondition()) + " | Status: " + safe(advertisement.getStatus()));
-        adSellerLabel.setText("Seller: " + safe(advertisement.getSellerUsername()) + " | Created at: " + safe(advertisement.getCreatedAt()));
+        adSellerLabel.setText("Seller: " + safe(advertisement.getSellerUsername()) + " | Created at: " + safe(formatSentAt(advertisement.getCreatedAt())));
         adDescriptionLabel.setText(safe(advertisement.getDescription()));
 
         adAttributesBox.getChildren().clear();
@@ -689,6 +689,20 @@ public class AdminPanelController {
         } catch (Exception e) {
             return trimmed;
         }
+    }
+
+    private static String formatSentAt(String sentAt) {
+        if (sentAt == null || sentAt.isBlank()) {
+            return "";
+        }
+
+        String value = sentAt.replace("T", "  ");
+
+        if (value.length() >= 17) {
+            value = value.substring(0, 17);
+        }
+
+        return value;
     }
 
     private void setManagedVisible(javafx.scene.Node node, boolean visible) {
