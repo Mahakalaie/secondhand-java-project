@@ -138,7 +138,7 @@ public class AdvertisementDetailsController {
         categoryLabel.setText("Category: " + safeText(advertisementDetails.getCategoryName()));
         cityLabel.setText("City: " + safeText(advertisementDetails.getCityName()));
         statusLabel.setText("Status: " + safeText(advertisementDetails.getStatus()));
-        createdAtLabel.setText("Created at: " + safeText(advertisementDetails.getCreatedAt()));
+        createdAtLabel.setText("Created at: " + safeText(formatSentAt(advertisementDetails.getCreatedAt())));
         sellerLabel.setText("Seller: " + safeText(advertisementDetails.getSellerUsername()));
         conditionLabel.setText("Condition: " + safeText(advertisementDetails.getItemCondition()));
         descriptionLabel.setText(safeText(advertisementDetails.getDescription()));
@@ -491,6 +491,20 @@ public class AdvertisementDetailsController {
         } catch (Exception e) {
             return trimmed;
         }
+    }
+
+    private static String formatSentAt(String sentAt) {
+        if (sentAt == null || sentAt.isBlank()) {
+            return "";
+        }
+
+        String value = sentAt.replace("T", "  ");
+
+        if (value.length() >= 17) {
+            value = value.substring(0, 17);
+        }
+
+        return value;
     }
 
     private void setManagedVisible(javafx.scene.Node node, boolean visible) {
