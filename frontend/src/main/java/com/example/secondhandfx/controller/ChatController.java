@@ -200,8 +200,8 @@ public class ChatController {
 
         String value = sentAt.replace("T", "  ");
 
-        if (value.length() >= 18) {
-            value = value.substring(0, 18);
+        if (value.length() >= 17) {
+            value = value.substring(0, 17);
         }
 
         return value;
