@@ -94,3 +94,20 @@
     -fx-border-radius: 5px;
     -fx-background-radius: 5px;
 }
+
+.chat-message-box {
+    -fx-background-color: #f0f2f5;
+    -fx-background-radius: 10px;
+    -fx-border-color: #dddddd;
+    -fx-border-radius: 10px;
+}
+
+.chat-message-own {
+    -fx-background-color: #dbe9ff;
+    -fx-border-color: #b6d0fb;
+}
+
+.chat-message-other {
+    -fx-background-color: #f0f2f5;
+    -fx-border-color: #dddddd;
+}
