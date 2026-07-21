@@ -154,6 +154,8 @@ public class ChatController {
                 return;
             }
 
+            loadMessages();
+
         } catch (Exception e) {
             messageLabel.setText("Could not send message");
         }
