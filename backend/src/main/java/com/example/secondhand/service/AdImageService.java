@@ -59,4 +59,37 @@ public class AdImageService {
 
         adImageRepository.save(adImage);
     }
+
+    @Transactional
+    public void deleteAll(Integer advertisementId, Integer userId) {
+        Optional<User> foundUser = userRepository.findById(userId);
+
+        if (foundUser.isEmpty()) {
+            throw new NotFoundException("User not found");
+        }
+
+        User user = foundUser.get();
+
+        if (UserStatus.ACTIVE != user.getUserStatus()) {
+            throw new NotAllowedException("Can't delete images because account is not active");
+        }
+
+        if (UserRole.ADMIN == user.getUserRole()) {
+            throw new NotAllowedException("Admins can't delete images from advertisements");
+        }
+
+        Optional<Advertisement> foundAd = advertisementRepository.findById(advertisementId);
+
+        if (foundAd.isEmpty()) {
+            throw new NotFoundException("No ad found to delete images from");
+        }
+
+        Advertisement advertisement = foundAd.get();
+
+        if (!userId.equals(advertisement.getOwner().getId())) {
+            throw new NotAllowedException("You are not the owner of this advertisement. So you can't delete its images.");
+        }
+
+        adImageRepository.deleteAllByAdvertisementId(advertisementId);
+    }
 }
