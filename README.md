@@ -241,7 +241,11 @@ Frontend به‌طور مستقیم به پایگاه داده دسترسی ند
 ![Post Advertisement](screenshots/post-ad.png)
 ![My Advertisements](screenshots/my-ad.png)
 ![Advertisement Details](screenshots/details.png)
+![Owner Advertisement Details](screenshots/my-ad-details.png)
+![Edit Advertisement 1](screenshots/edit-ad-1.png)
+![Edit Advertisement 2](screenshots/edit-ad-2.png)
 ![My Conversations](screenshots/my-conversation.png)
+![Chat Page](screenshots/chat.png)
 ![Admin Panel](screenshots/admin-panel.png)
 
 ## 15. مشکلات شناخته‌شده / محدودیت‌ها
