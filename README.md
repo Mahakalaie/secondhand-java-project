@@ -171,3 +171,65 @@ Frontend به‌طور مستقیم به پایگاه داده دسترسی ند
 
 
 \## 16. مشارکت اعضای تیم
+
+Parnian
+
+Login and JWT authentication
+
+Advertisement listing, details backend, search and filtering
+
+Advertisement attributes and item conditions
+
+Admin advertisement review, user management, and category management
+
+Seller rating backend
+
+Category and city APIs
+
+Login/Register frontend
+
+Home page and advertisement browsing frontend
+
+My Advertisements and Edit Advertisement frontend
+
+Admin Panel frontend
+
+Favorites and Conversations-list frontend
+
+Mahak
+
+User registration backend
+
+Core user, advertisement, category, city, and conversation models
+
+Base repositories and database integration
+
+Advertisement creation, update, deletion, sold status, and image handling
+
+Favorites backend
+
+Conversations and chat backend
+
+Create Advertisement frontend
+
+Advertisement Details frontend
+
+Chat frontend
+
+Shared
+
+Project architecture and integration
+
+AdvertisementService, AdvertisementController, and AdvertisementRepository
+
+ApiClient
+
+SceneManager
+
+Home integration
+
+Global exception handling
+
+style.scc
+
+Testing, integration, debugging, and final README
