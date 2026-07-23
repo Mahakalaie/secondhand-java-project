@@ -97,6 +97,7 @@ secondhand-java-project/
 ```
 
 توضیح هر بخش:
+
 backend/ — سرور پروژه (Spring Boot):
 * controller/ — کنترلرهای REST (Auth، Advertisement، Admin*، Chat، Favorite، ...)
 * service/ — منطق اصلی و قوانین دامنه (AuthService، AdvertisementService، JwtService، ...)
@@ -276,9 +277,9 @@ Frontend به‌طور مستقیم به پایگاه داده دسترسی ند
 * خروج از حساب کاربری فقط در سمت Frontend انجام می‌شود (حذف توکن از UserSession) که برای این پروژه کافی است اما میتوان لیستی از توکن های باطل شده را در Backend نیز نگهداری کرد
 * برای اجرای پروژه به نصب و راه اندازی پیش‌نیاز های ذکر شده، نیاز است.
 
-\## 16. مشارکت اعضای تیم
+## 16. مشارکت اعضای تیم
 
-Parnian
+**Parnian**
 
 Login and JWT authentication
 
@@ -302,7 +303,7 @@ Admin Panel frontend
 
 Favorites and Conversations-list frontend
 
-Mahak
+**Mahak**
 
 User registration backend
 
@@ -322,7 +323,7 @@ Advertisement Details frontend
 
 Chat frontend
 
-Shared
+**Shared**
 
 Project architecture and integration
 
