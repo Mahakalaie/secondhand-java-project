@@ -182,9 +182,11 @@ application.properties
 cd backend
 
 سپس دستور زیر را اجرا کنید:
+
 mvn spring-boot:run
 
 و یا مینوان با استفاده از دستور زیر، از Maven Wrapper استفاده کرد:
+
 mvnw.cmd spring-boot:run
 
 استفاده از Maven Wrapper باعث می‌شود برای اجرای پروژه نیازی به نصب جداگانه Maven روی سیستم نباشد. در اولین اجرا ممکن است دریافت وابستگی‌های Maven کمی زمان ببرد و به اتصال اینترنت نیاز داشته باشد.
